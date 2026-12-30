@@ -1,0 +1,124 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>电商盈亏计算</title>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="盈亏计算">
+<meta name="theme-color" content="#4f46e5"><link rel="manifest" href="/manifest.json">
+<link rel="apple-touch-icon" href="/icon.svg">
+<style>
+*{box-sizing:border-box;font-family:-apple-system,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#eef0f7;color:#1c1e26;padding:10px 10px 28px}
+.wrap{max-width:480px;margin:auto}
+h1{font-size:19px;margin:4px 2px 10px}
+.tabs{display:flex;background:#dde0ee;border-radius:13px;padding:4px;margin-bottom:10px}
+.tab{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:15px;color:#666;cursor:pointer}
+.tab.on{background:#fff;color:#111;font-weight:700;box-shadow:0 1px 5px rgba(0,0,0,.12)}
+.card{background:#fff;border-radius:17px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(30,30,80,.06)}
+.title{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:800;margin-bottom:8px}
+.title input{flex:1;min-width:0;border:1.5px solid #e5484d;border-radius:9px;padding:8px;font-size:15px;background:#fff7f7}
+.req{color:#e5484d;font-size:12px;white-space:nowrap}
+.sec{font-size:13px;font-weight:800;color:#4f46e5;margin:11px 0 2px}
+.row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #f0f0f4;font-size:14px}
+.lab{width:112px;color:#555;flex:none}
+.row input{flex:1;min-width:0;border:1px solid #e2e2ea;border-radius:8px;padding:7px 8px;text-align:right;font-size:15px;background:#fafafc}
+.row input.pctin{flex:0 0 76px;color:#4f46e5;font-weight:600}
+.unit{width:14px;color:#999;font-size:12px}
+.sum{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
+.big{font-size:20px;font-weight:800;color:#e5484d}.neg{color:#0a7d42}
+.btns{display:flex;gap:9px}.btn{flex:1;text-align:center;padding:12px;border-radius:13px;font-size:15px;border:1px solid #ddd;background:#fff;cursor:pointer}
+.btn.primary{background:#4f46e5;color:#fff;border:none;font-weight:700}
+.note{width:100%;border:1px solid #e2e2ea;border-radius:9px;padding:9px;font-size:14px;background:#fafafc}
+.hist div{padding:9px 0;border-bottom:1px solid #f0f0f4;font-size:14px;cursor:pointer}
+.hist small{color:#888}.del{float:right;color:#e5484d}
+.hidden{display:none}.hint{font-size:12px;color:#999;margin-top:6px;line-height:1.5}
+</style></head><body><div class="wrap">
+<h1>电商盈亏计算</h1>
+<div class="tabs"><div class="tab on" id="tab1" onclick="show(1)">商品盈亏</div><div class="tab" id="tab2" onclick="show(2)">利润盈亏</div></div>
+
+<div id="page1">
+<div class="card"><div class="title"><span>商品盈亏表</span><input id="p1_name" placeholder="商品名，如：两桶"><span class="req">*必填</span></div>
+<div id="p1_rows"></div></div>
+<div class="card" id="p1_result"></div>
+<div class="card"><input class="note" id="p1_note" placeholder="备注：比如 8月活动价">
+<div class="hint">先填活动价，之后每项填金额自动算点位、填点位自动算金额。结算ROI按原表反推为 1÷净利率，如与你的口径不同告诉我改。</div></div>
+<div class="btns"><div class="btn" onclick="clearPage(1)">一键清空</div><div class="btn primary" onclick="saveRec(1)">保存这次计算</div></div>
+</div>
+
+<div id="page2" class="hidden">
+<div class="card"><div class="title"><span>利润盈亏表</span><input id="p2_name" placeholder="如：多多净水 8月"><span class="req">*必填</span></div>
+<div class="sec">收入</div><div id="p2_inc"></div>
+<div class="sec">支出</div><div id="p2_exp"></div></div>
+<div class="card" id="p2_result"></div>
+<div class="card"><input class="note" id="p2_note" placeholder="备注">
+<div class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额/点位双向计算。</div></div>
+<div class="btns"><div class="btn" onclick="clearPage(2)">一键清空</div><div class="btn primary" onclick="saveRec(2)">保存这次计算</div></div>
+</div>
+
+<div class="card" style="margin-top:10px"><div class="title">历史记录</div><div class="hist" id="hist"></div></div>
+</div>
+<script>
+const F1=[["price","活动价"],["cost","产品成本"],["logistics","物流成本"],["insurance","运费险"],["platform","平台扣点"],["tax","税务"],["labor","人工"],["aftersale","售后"],["commission","佣金"],["paid","付费"],["refund","退货率"]];
+const INC=[["settle","结算金额"],["refundpart","部分退款(官补)"]];
+const EXP=[["goods","进货成本"],["express","快递"],["platform","平台扣点"],["insurance","运费险"],["smallpay","小额打款"],["diff","补差"],["deduct1","扣款1 缺货/超时"],["deduct2","扣款2 品退运费"],["commission","佣金"],["promo","商品推广"],["staff","人员/公司/税"],["renew","复新"]];
+const v=id=>parseFloat(document.getElementById(id).value)||0;
+const fmt=(n,d=2)=>n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
+function rows(el,fields,prefix){document.getElementById(el).innerHTML=fields.map(([k,l])=>
+`<div class="row"><div class="lab">${l}</div><input inputmode="decimal" id="${prefix}_${k}" placeholder="金额" oninput="onAmt('${prefix}','${k}')"><input class="pctin" inputmode="decimal" id="${prefix}_${k}_pct" placeholder="点位" oninput="onPct('${prefix}','${k}')"><span class="unit">%</span></div>`).join("")}
+rows("p1_rows",F1,"p1");rows("p2_inc",INC,"p2");rows("p2_exp",EXP,"p2");
+function base(p){return p==="p1"?v("p1_price"):v("p2_settle")+v("p2_refundpart")}
+function onAmt(p,k){const b=base(p),a=v(p+"_"+k);const pe=document.getElementById(p+"_"+k+"_pct");
+ if(k==="refund"&&p==="p1"){pe.value=document.getElementById(p+"_"+k).value;calc();return}
+ pe.value=b?fmt(a/b*100):"";calc()}
+function onPct(p,k){const b=base(p),pc=v(p+"_"+k+"_pct");
+ if(k==="refund"&&p==="p1"){document.getElementById(p+"_"+k).value=pc||"";calc();return}
+ if(b)document.getElementById(p+"_"+k).value=fmt(b*pc/100);calc()}
+function refreshPct(p,fields){const b=base(p);fields.forEach(([k])=>{if(document.activeElement.id!==p+"_"+k+"_pct")
+ document.getElementById(p+"_"+k+"_pct").value=b?fmt(v(p+"_"+k)/b*100):""})}
+function calc(){refreshPct("p1",F1);refreshPct("p2",[...INC,...EXP]);
+ const price=v("p1_price"),cost=v("p1_cost");
+ const baseOp=["logistics","insurance","platform","tax","labor","aftersale"].reduce((s,k)=>s+v("p1_"+k),0);
+ const total=cost+baseOp,comm=v("p1_commission"),paid=v("p1_paid"),refund=v("p1_refund")/100;
+ const net=price-total-comm-paid, netRate=price?net/price*(1-refund)*100:0;
+ document.getElementById("p1_result").innerHTML=
+ `<div class="sum"><span>基础运营成本</span><b>${fmt(baseOp)} · ${price?fmt(baseOp/price*100):"0.00"}%</b></div>
+ <div class="sum"><span>总成本</span><b>${fmt(total)} · ${price?fmt(total/price*100,0):0}%</b></div>
+ <div class="sum"><span>毛利率</span><span class="big">${price?fmt((price-cost)/price*100):"0.00"}%</span></div>
+ <div class="sum"><span>净利</span><b>${fmt(net)}</b></div>
+ <div class="sum"><span>净利率</span><span class="big ${netRate<0?"neg":""}">${fmt(netRate)}%</span></div>
+ <div class="sum"><span>结算 ROI</span><b>${netRate?fmt(100/netRate):"—"}</b></div>`;
+ const inc=base("p2"),exp=EXP.reduce((s,[k])=>s+v("p2_"+k),0);
+ const baseOp2=exp-v("p2_goods")-v("p2_promo");
+ const subsidy=parseFloat(document.getElementById("p2_subsidy")?.value)||window._subsidy||0;
+ const before=inc-exp,after=before+subsidy;
+ document.getElementById("p2_result").innerHTML=
+ `<div class="row"><div class="lab">收入合计</div><input disabled value="${fmt(inc,0)}"><span class="unit"></span></div>
+ <div class="row"><div class="lab">支出合计</div><input disabled value="${fmt(exp,0)}"><input class="pctin" disabled value="${inc?fmt(exp/inc*100):""}"><span class="unit">%</span></div>
+ <div class="row"><div class="lab">预计补贴(结算)</div><input inputmode="decimal" id="p2_subsidy" placeholder="金额" value="${subsidy||""}" oninput="window._subsidy=parseFloat(this.value)||0;calc()"><input class="pctin" disabled value="${inc?fmt(subsidy/inc*100):""}"><span class="unit">%</span></div>
+ <div class="row"><div class="lab">退货率</div><input inputmode="decimal" id="p2_refundrate" placeholder="%" value="${window._rr||""}" oninput="window._rr=this.value"><span class="unit">%</span></div>
+ <div class="sum"><span>基础运营成本</span><b>${inc?fmt(baseOp2/inc*100):"0.00"}%</b></div>
+ <div class="sum"><span>补前利润额</span><span class="big ${before<0?"neg":""}">${fmt(before)} · ${inc?fmt(before/inc*100):"0.00"}%</span></div>
+ <div class="sum"><span>补后利润额</span><span class="big ${after<0?"neg":""}">${fmt(after)} · ${inc?fmt(after/inc*100):"0.00"}%</span></div>`;
+}
+function show(n){[1,2].forEach(i=>{document.getElementById("page"+i).classList.toggle("hidden",i!==n);
+ document.getElementById("tab"+i).classList.toggle("on",i===n)});calc()}
+function clearPage(n){document.querySelectorAll("#page"+n+" input").forEach(i=>i.value="");
+ if(n===2){window._subsidy=0;window._rr=""}calc()}
+function snapshot(n){const o={page:n,name:document.getElementById("p"+n+"_name").value.trim(),
+ note:document.getElementById("p"+n+"_note").value,time:new Date().toLocaleString("zh-CN"),data:{},result:document.getElementById("p"+n+"_result").innerText};
+ document.querySelectorAll("#page"+n+" input[id]").forEach(i=>o.data[i.id]=i.value);
+ o.data._subsidy=window._subsidy||0;o.data._rr=window._rr||"";return o}
+function saveRec(n){const name=document.getElementById("p"+n+"_name").value.trim();
+ if(!name){alert("先填名称，必填");document.getElementById("p"+n+"_name").focus();return}
+ const list=JSON.parse(localStorage.getItem("profitCalc")||"[]");list.unshift(snapshot(n));
+ localStorage.setItem("profitCalc",JSON.stringify(list));renderHist();alert("已保存")}
+function renderHist(){const list=JSON.parse(localStorage.getItem("profitCalc")||"[]");
+ document.getElementById("hist").innerHTML=list.length?list.map((r,i)=>
+ `<div onclick="loadRec(${i})"><b>${r.name}</b> <small>${r.page===1?"商品盈亏":"利润盈亏"} · ${r.time}${r.note?" · "+r.note:""}</small><span class="del" onclick="event.stopPropagation();delRec(${i})">删除</span></div>`).join("")
+ :"<div><small>暂无记录，保存后在这里调出</small></div>"}
+function loadRec(i){const r=JSON.parse(localStorage.getItem("profitCalc")||"[]")[i];if(!r)return;show(r.page);
+ Object.entries(r.data).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.value=val});
+ window._subsidy=r.data._subsidy||0;window._rr=r.data._rr||"";calc();window.scrollTo(0,0)}
+function delRec(i){const list=JSON.parse(localStorage.getItem("profitCalc")||"[]");list.splice(i,1);
+ localStorage.setItem("profitCalc",JSON.stringify(list));renderHist()}
+calc();renderHist();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+</script></body></html>
