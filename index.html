@@ -498,6 +498,12 @@
     .hint strong { color: #475467; }
     .result-card .hint { color: rgba(255,255,255,.78); }
     .result-card .hint strong { color: #fff; }
+    #p2_extra .result-input-row { border-bottom-color: var(--line); }
+    #p2_extra .result-input-row label { color: var(--ink); }
+    #p2_extra .result-input-row input { color: var(--ink); background: #fbfcfe; border-color: #dfe5ef; }
+    #p2_extra .result-input-row input:focus { border-color: #818cf8; background: #fff; box-shadow: 0 0 0 4px rgba(99,102,241,.12); }
+    #p2_extra .result-input-row input:disabled { color: var(--muted); background: #f2f5fa; }
+    #p2_extra .result-input-row .unit { color: var(--muted); }
 
     .actions {
       display: grid;
@@ -1241,6 +1247,7 @@
 
       document.getElementById("p2_inc_total").value = fmt(inc, 0);
       document.getElementById("p2_exp_total").value = fmt(exp, 0);
+      document.getElementById("p2_inc_total_pct").value = inc ? "100.00" : "";
       document.getElementById("p2_exp_total_pct").value = inc ? fmt(exp / inc * 100) : "";
       document.getElementById("p2_subsidy_pct").value = inc ? fmt(subsidy / inc * 100) : "";
       document.getElementById("p2_donut").innerHTML =
@@ -1262,7 +1269,7 @@
 
     function clearPage(n) {
       document.querySelectorAll(`#page${n} input`).forEach(i => i.value = "");
-      if (n === 3) { setReverseDefaults(); calc(); return; }
+      if (n === 3) { calc(); return; }
       setPlatformDefault(`p${n}`);
       setTaxDefault(`p${n}`);
       Object.keys(pendingPct).forEach(k => { if (k.startsWith(`p${n}_`)) delete pendingPct[k]; });
@@ -1283,7 +1290,7 @@
         time: new Date().toLocaleString("zh-CN"),
         data: {},
         result: document.getElementById(`p${n}_result`).innerText
-          + (n === 2 ? `\n收入合计 ${document.getElementById("p2_inc_total").value} 支出合计 ${document.getElementById("p2_exp_total").value} 预计补贴 ${document.getElementById("p2_subsidy").value || 0} 退货率 ${document.getElementById("p2_refundrate").value || ""}%` : "")
+          + (n === 2 ? `\n收入合计 ${document.getElementById("p2_inc_total").value} 支出合计 ${document.getElementById("p2_exp_total").value} 预计补贴 ${document.getElementById("p2_subsidy").value || 0} 退货率 ${document.getElementById("p2_refundrate").value ? document.getElementById("p2_refundrate").value + "%" : "未填"}` : "")
       };
       document.querySelectorAll(`#page${n} input[id]`).forEach(i => { if (!i.disabled) o.data[i.id] = i.value; });
       o.data._platformFromPct = platformFromPct[`p${n}`];
@@ -1413,7 +1420,7 @@
         if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
           e.preventDefault();
           const cur = tab.id === "tab1" ? 1 : tab.id === "tab2" ? 2 : 3;
-          const nxt = e.key === "ArrowRight" ? cur % 3 + 1 : (cur + 1) % 3 + 1;
+          const nxt = e.key === "ArrowRight" ? cur % 3 + 1 : (cur === 1 ? 3 : cur - 1);
           show(nxt); document.getElementById(`tab${nxt}`).focus();
         } else if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
@@ -1425,14 +1432,13 @@
 
     // ===== 新增功能 =====
     // ===== 反推定价（第三页签，独立输入）=====
-    function setReverseDefaults(){}
     function reverseCalc(){
       const cost=v("p3_cost"), price=v("p3_price");
       const targetRaw=document.getElementById("p3_target_pct").value;
       const targetValid=/^-?(\d+(\.\d*)?|\.\d+)$/.test(targetRaw.trim().replace(/,/g,""));
       const target=targetValid?numParse(targetRaw):NaN;
       const hasTarget=targetValid;
-      const tp=(cost>0&&hasTarget&&target<100)?cost/(1-target/100):0;
+      const tp=(cost>0&&hasTarget&&target>=0&&target<100)?cost/(1-target/100):0;
       const profit=tp?tp-cost:0;
       const be=cost>0?cost:0;
       const fwdRate=price>0?(price-cost)/price*100:NaN;
@@ -1453,12 +1459,12 @@
           <div class="metric"><div class="metric-label">活动价正算毛利率</div><div class="metric-value">${isNaN(r.fwdRate)?"—":fmt(r.fwdRate)+"%"}</div></div>
           <div class="metric"><div class="metric-label">正算毛利金额</div><div class="metric-value">${r.price>0?signed(r.fwdProfit):"—"}</div></div>
         </div>
-        <p class="hint">${r.cost>0?(r.tp?"点下方按钮把反推活动价带回商品盈亏表。":(r.hasTarget?"目标毛利率需小于 100%。":(document.getElementById("p3_target_pct").value.trim()!==""?"目标毛利率请输入数字。":"填目标毛利率后反推活动价；填活动价可正算毛利率。"))):"先填产品成本，再填目标毛利率。"}</p>`;
+        <p class="hint">${r.cost>0?(r.tp?"点下方按钮把反推活动价带回商品盈亏表。":(r.hasTarget?"目标毛利率需在 0–100% 之间（不含 100%）。":(document.getElementById("p3_target_pct").value.trim()!==""?"目标毛利率请输入数字。":"填目标毛利率后反推活动价；填活动价可正算毛利率。"))):"先填产品成本，再填目标毛利率。"}</p>`;
     }
     function applyTargetPrice(){
       const r=reverseCalc();
       const price=r.tp;
-      if(!price){alert(r.hasTarget?"目标毛利率需小于 100%，且产品成本需大于 0":"先填产品成本和目标毛利率，算出反推活动价再带回（正算活动价不会带回）");return;}
+      if(!price){alert(r.hasTarget?"目标毛利率需在 0–100% 之间（不含 100%），且产品成本需大于 0":"先填产品成本和目标毛利率，算出反推活动价再带回（正算活动价不会带回）");return;}
       document.getElementById("p1_price").value=raw2(price);
       if(document.getElementById("p3_name").value.trim()&&!document.getElementById("p1_name").value.trim())
         document.getElementById("p1_name").value=document.getElementById("p3_name").value.trim();
@@ -1482,18 +1488,19 @@
          <p class="hint">保存后打开/一键清空按新默认值带出，存在本机浏览器。</p>`;
       c.classList.remove("hidden");
     }
+    function sameNum(a,b){const x=parseFloat(String(a).replace(/,/g,"")),y=parseFloat(String(b).replace(/,/g,""));return !isNaN(x)&&!isNaN(y)&&Math.abs(x-y)<1e-9;}
     function saveSettings(){
       const old={...SET};
       ["platform1","platform2","tax1","tax2","refund","commission","paid","threshold"].forEach(k=>SET[k]=document.getElementById("set_"+k).value||"0");
       lsSet("profitCalcSettings",SET);
       taxDefaultPct.p1=SET.tax1; taxDefaultPct.p2=SET.tax2;
       // 立即刷新仍停留在旧默认、未手动改过的字段
-      if(platformFromPct.p1&&document.getElementById("p1_platform_pct").value===String(old.platform1))document.getElementById("p1_platform_pct").value=SET.platform1;
-      if(platformFromPct.p2&&document.getElementById("p2_platform_pct").value===String(old.platform2))document.getElementById("p2_platform_pct").value=SET.platform2;
-      if(taxFromPct.p1&&document.getElementById("p1_tax_pct").value===String(old.tax1))document.getElementById("p1_tax_pct").value=SET.tax1;
-      if(taxFromPct.p2&&document.getElementById("p2_tax_pct").value===String(old.tax2))document.getElementById("p2_tax_pct").value=SET.tax2;
-      if(document.getElementById("p1_refund").value===String(old.refund)&&document.getElementById("p1_refund_pct").value===String(old.refund)){document.getElementById("p1_refund").value=SET.refund;document.getElementById("p1_refund_pct").value=SET.refund;}
-      ["commission","paid"].forEach(k=>{if(commPaidFromPct[k]&&document.getElementById(`p1_${k}_pct`).value===String(old[k]))document.getElementById(`p1_${k}_pct`).value=SET[k];});
+      if(platformFromPct.p1&&sameNum(document.getElementById("p1_platform_pct").value,old.platform1))document.getElementById("p1_platform_pct").value=SET.platform1;
+      if(platformFromPct.p2&&sameNum(document.getElementById("p2_platform_pct").value,old.platform2))document.getElementById("p2_platform_pct").value=SET.platform2;
+      if(taxFromPct.p1&&sameNum(document.getElementById("p1_tax_pct").value,old.tax1))document.getElementById("p1_tax_pct").value=SET.tax1;
+      if(taxFromPct.p2&&sameNum(document.getElementById("p2_tax_pct").value,old.tax2))document.getElementById("p2_tax_pct").value=SET.tax2;
+      if(sameNum(document.getElementById("p1_refund").value,old.refund)&&sameNum(document.getElementById("p1_refund_pct").value,old.refund)){document.getElementById("p1_refund").value=SET.refund;document.getElementById("p1_refund_pct").value=SET.refund;}
+      ["commission","paid"].forEach(k=>{if(commPaidFromPct[k]&&sameNum(document.getElementById(`p1_${k}_pct`).value,old[k]))document.getElementById(`p1_${k}_pct`).value=SET[k];});
       calc();alert("设置已保存，未手动改过的字段已按新默认值刷新");
     }
 
@@ -1503,7 +1510,7 @@
         const cost=num("p3_cost"),targetRaw=String(d.p3_target_pct??"").trim();
         const targetValid=/^-?(\d+(\.\d*)?|\.\d+)$/.test(targetRaw.replace(/,/g,""));
         const target=targetValid?numParse(targetRaw):NaN;
-        const tp=(cost>0&&targetValid&&target<100)?cost/(1-target/100):0;
+        const tp=(cost>0&&targetValid&&target>=0&&target<100)?cost/(1-target/100):0;
         const price=num("p3_price");
         const rate=tp?target:(price>0?(price-cost)/price*100:0);
         const net=tp?tp-cost:(price>0?price-cost:0);
