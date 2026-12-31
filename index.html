@@ -662,8 +662,29 @@
     }
 
 
-    .toolbar{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
-    .toolbar .btn{padding:11px 6px;font-size:14px}
+    .toolbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
+    .toolbar .btn{padding:11px 6px;font-size:13px;min-height:44px}
+    @media (max-width:520px){.toolbar{grid-template-columns:repeat(2,1fr)}}
+    .set-presets{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+    .set-presets label{font-size:12px;color:var(--muted);font-weight:700}
+    .preset-btn{padding:6px 12px;min-height:32px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid #dfe5ef;background:#fff;color:var(--primary);cursor:pointer}
+    .preset-btn:hover{background:var(--primary-soft);border-color:#c7d2fe}
+    .hist-tools{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px;align-items:center}
+    .hist-tools .note-field{margin:0;padding:10px 12px;font-size:13px}
+    .hist-tools .btn{min-height:40px;padding:8px 12px;font-size:13px}
+    @media (max-width:520px){.hist-tools{grid-template-columns:1fr 1fr}.hist-tools .note-field{grid-column:1/-1}}
+    .sens-row{display:grid;grid-template-columns:80px 1fr 54px;gap:10px;align-items:center;padding:8px 0}
+    .sens-row label{font-size:13px;color:var(--muted);font-weight:650}
+    .sens-row input[type=range]{width:100%;accent-color:var(--primary);cursor:pointer}
+    .sens-row span{text-align:right;font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+    .sens-result{margin-top:10px;padding:12px 14px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;display:grid;gap:6px}
+    .sens-result div{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
+    .sens-result strong{font-size:16px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+    .be-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+    .be-row:last-child{border-bottom:0}
+    .be-row span{color:var(--muted)}
+    .be-row strong{color:var(--primary);font-weight:900;font-variant-numeric:tabular-nums}
+    .monthly-chart{width:100%;height:auto;display:block;margin-bottom:8px}
     .warn-banner{background:var(--bad-soft);color:var(--bad);border-radius:14px;padding:10px 14px;font-weight:600;margin-bottom:12px;font-size:14px}
     .metric.warn .metric-value{color:#fda29b}
     .set-row{display:grid;grid-template-columns:1fr 90px 16px;gap:8px;align-items:center;margin:10px 0}
@@ -680,6 +701,23 @@
 
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+    @media print {
+      body { background: #fff !important; }
+      body::before { display: none !important; }
+      .tabs, .toolbar, .actions, .hero-badge, .footer, .history-list, .hist-tools, .delete-btn, .hist-check, #settingsCard, #shotOverlay, #p1_sensitivity { display: none !important; }
+      .shell { padding: 0; max-width: 100%; }
+      .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; background: #fff !important; }
+      .result-card { background: #fff !important; color: #000 !important; border: 1px solid #ddd; }
+      .result-card::before { display: none; }
+      .result-card .card-title { color: #000 !important; }
+      .result-card .title-icon { background: #f0f0f0 !important; color: #333 !important; }
+      .result-card .metric { background: #f8f8f8 !important; border-color: #ddd !important; }
+      .result-card .metric-label { color: #666 !important; }
+      .result-card .metric-value { color: #000 !important; }
+      .result-card .metric-sub { color: #666 !important; }
+      .result-card .warn-banner { background: #fff3cd !important; color: #856404 !important; border: 1px solid #ffeeba; }
+      .result-card .hint { color: #555 !important; }
     }
   </style>
 </head>
@@ -701,9 +739,10 @@
     </nav>
 
     <div class="toolbar">
-      <button class="btn" type="button" onclick="openShot()">📸 截图模式</button>
-      <button class="btn" type="button" onclick="exportPNG()">🖼️ 导出图片</button>
-      <button class="btn" type="button" onclick="toggleSettings()">⚙️ 默认值设置</button>
+      <button class="btn" type="button" onclick="openShot()">📸 截图</button>
+      <button class="btn" type="button" onclick="exportPNG()">🖼️ 导出图</button>
+      <button class="btn" type="button" onclick="shareLink()">🔗 分享</button>
+      <button class="btn" type="button" onclick="toggleSettings()">⚙️ 设置</button>
     </div>
     <section class="card hidden" id="settingsCard"></section>
 
@@ -720,6 +759,21 @@
       <div class="card result-card" id="p1_result"></div>
 
       <div class="card" id="p1_donut"></div>
+
+      <div class="card" id="p1_sensitivity">
+        <div class="card-head"><h2 class="card-title"><span class="title-icon">📈</span>敏感性分析</h2></div>
+        <div class="sens-row"><label for="sens_refund">退货率</label>
+          <input type="range" id="sens_refund" min="0" max="100" step="1" value="20" oninput="sensTouched=true;calcSensitivity()"><span id="sens_refund_val">20%</span></div>
+        <div class="sens-row"><label for="sens_comm">佣金率</label>
+          <input type="range" id="sens_comm" min="0" max="20" step="0.5" value="0" oninput="sensTouched=true;calcSensitivity()"><span id="sens_comm_val">0%</span></div>
+        <div class="sens-row"><label for="sens_paid">付费占比</label>
+          <input type="range" id="sens_paid" min="0" max="50" step="1" value="0" oninput="sensTouched=true;calcSensitivity()"><span id="sens_paid_val">0%</span></div>
+        <div class="sens-result">
+          <div><span>调整后净利率</span><strong id="sens_rate">--</strong></div>
+          <div><span>调整后净利</span><strong id="sens_net">--</strong></div>
+        </div>
+        <p class="hint">拖动滑块看 what-if 变化，不影响主结果。未拖动时与主表单同步。</p>
+      </div>
 
       <div class="card">
         <input class="note-field" id="p1_note" placeholder="备注：比如 8月活动价" autocomplete="off">
@@ -821,6 +875,17 @@
 
       <div class="card result-card" id="p3_result"></div>
 
+      <div class="card" id="p3_breakeven">
+        <div class="card-head"><h2 class="card-title"><span class="title-icon">⚖️</span>保本分析</h2></div>
+        <div class="field-row">
+          <div class="field-label">固定成本</div>
+          <div class="input-wrap"><input inputmode="decimal" id="p3_fixed" placeholder="租金/人工等" oninput="calc()"></div>
+          <div class="input-wrap"><input class="pct-input" disabled value=""></div>
+          <span class="unit">元</span>
+        </div>
+        <div id="p3_breakeven_result"></div>
+      </div>
+
       <div class="actions">
         <button class="btn" type="button" onclick="clearPage(3)">一键清空</button>
         <button class="btn primary" type="button" id="p3_apply" onclick="applyTargetPrice()">把目标价带回商品表</button>
@@ -835,6 +900,11 @@
         <button class="btn" type="button" onclick="compareRecs()">⚖️ 对比所选(2-3条)</button>
         <button class="btn" type="button" onclick="exportCSV()">📥 导出Excel(CSV)</button>
       </div>
+      <div class="hist-tools">
+        <input class="note-field" id="histSearch" placeholder="搜索名称/备注/时间..." oninput="renderHist()">
+        <button class="btn" type="button" onclick="exportJSON()">💾 备份</button>
+        <button class="btn" type="button" onclick="importJSON()">📂 恢复</button>
+      </div>
       <div id="compareBox"></div>
       <div class="history-list" id="hist"></div>
     </section>
@@ -845,7 +915,7 @@
     </section>
     <div id="shotOverlay" class="hidden"></div>
     <footer class="footer">
-      本地计算 · 不上传数据 · 建议定期复制重要结果存档
+      本地计算 · 不上传数据 · 自动保存草稿 · 建议定期备份
     </footer>
   </main>
 
@@ -1218,7 +1288,7 @@
       const inc = base("p2");
       const exp = EXP.reduce((s, [k]) => s + v(`p2_${k}`), 0);
       const baseOp2 = exp - v("p2_goods") - v("p2_promo");
-      const subsidy = Math.max(0, numParse(document.getElementById("p2_subsidy").value)); // 补贴负数按0算 window._subsidy = subsidy; window._subsidyRaw = document.getElementById("p2_subsidy").value;
+      const subsidy = Math.max(0, numParse(document.getElementById("p2_subsidy").value)); window._subsidy = subsidy; window._subsidyRaw = document.getElementById("p2_subsidy").value;
       const before = inc - exp;
       const after = before + subsidy;
       window._p2 = {inc,exp,before,after,subsidy,rate: inc?after/inc*100:0};
@@ -1256,6 +1326,9 @@
         donutHTML("支出构成", p2Segs(), inc, "补后利润率", (inc?fmt(after/inc*100):"0.00")+"%", pctClass(after),
           after < 0 ? `补后亏损 ${fmt(-after)} 未计入环形图，图例占比为各项占收入合计比例，合计可超过 100%。`
           : (!inc ? "未填收入，图例占比按支出总额计算。" : ""));
+      calcSensitivity();
+      renderBreakeven();
+      saveDraft();
     }
 
     function show(n) { curPage=n;
@@ -1271,6 +1344,9 @@
 
     function clearPage(n) {
       document.querySelectorAll(`#page${n} input`).forEach(i => i.value = "");
+      if (n === 1) sensTouched = false;
+      const _draft = lsGet("profitCalcDraft", {});
+      if (_draft && typeof _draft === "object") { delete _draft[`p${n}`]; lsSet("profitCalcDraft", _draft); }
       if (n === 3) { calc(); return; }
       setPlatformDefault(`p${n}`);
       setTaxDefault(`p${n}`);
@@ -1326,6 +1402,8 @@
       const list = getList();
       list.unshift(snapshot(n));
       lsSet("profitCalc", list);
+      const _draft = lsGet("profitCalcDraft", {});
+      if (_draft && typeof _draft === "object") { delete _draft[`p${n}`]; lsSet("profitCalcDraft", _draft); }
       renderHist(); renderMonthly();
       alert("已保存");
     }
@@ -1333,18 +1411,25 @@
     function renderHist() {
       const cb = document.getElementById("compareBox"); if (cb) cb.innerHTML = "";
       const list = getList();
-      document.getElementById("hist").innerHTML = list.length ? list.map((r, i) => `
+      const q = (document.getElementById("histSearch")?.value || "").trim().toLowerCase();
+      const indexed = list.map((r, i) => ({ r, i }));
+      const filtered = q ? indexed.filter(({ r }) =>
+        String(r.name || "").toLowerCase().includes(q) ||
+        String(r.note || "").toLowerCase().includes(q) ||
+        String(r.time || "").toLowerCase().includes(q)
+      ) : indexed;
+      document.getElementById("hist").innerHTML = filtered.length ? filtered.map(({ r, i }) => `
         <div class="history-item" onclick="loadRec(${i})">
-          <input type="checkbox" class="hist-check" data-i="${i}" onclick="event.stopPropagation()">
+          <input type="checkbox" class="hist-check" data-i="${i}" aria-label="勾选对比" onclick="event.stopPropagation()">
           <div class="history-main">
             <div class="history-title">${escapeHtml(r.name)}</div>
             <div class="history-meta">
               <span class="history-tag">${r.page === 1 ? "商品盈亏" : r.page === 3 ? "反推定价" : "利润盈亏"}</span>${escapeHtml(r.time)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}
             </div>
           </div>
-          <button class="delete-btn" type="button" onclick="event.stopPropagation();delRec(${i})">删除</button>
+          <button class="delete-btn" type="button" aria-label="删除记录" onclick="event.stopPropagation();delRec(${i})">删除</button>
         </div>
-      `).join("") : `<div class="history-empty">暂无记录，保存后可在这里一键调出</div>`;
+      `).join("") : `<div class="history-empty">${q ? "没有匹配的记录" : "暂无记录，保存后可在这里一键调出"}</div>`;
     }
 
     function loadRec(i) {
@@ -1481,11 +1566,29 @@
       calc();alert("已从商品盈亏表带入成本");
     }
 
+    const PLATFORM_PRESETS = [
+      { name: "淘宝/天猫", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
+      { name: "拼多多", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
+      { name: "抖音", platform1: "1", platform2: "1", tax1: "1", tax2: "1" },
+      { name: "京东", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
+      { name: "小红书", platform1: "5", platform2: "5", tax1: "1", tax2: "1" }
+    ];
+    function applyPreset(i) {
+      const p = PLATFORM_PRESETS[i];
+      if (!p) return;
+      ["platform1", "platform2", "tax1", "tax2"].forEach(k => {
+        const el = document.getElementById("set_" + k);
+        if (el) el.value = p[k];
+      });
+    }
     function toggleSettings(){
       const c=document.getElementById("settingsCard");
       if(!c.classList.contains("hidden")){c.classList.add("hidden");return;}
       const rows=[["platform1","商品表平台扣点"],["platform2","利润表平台扣点"],["tax1","商品表税务"],["tax2","利润表税"],["refund","退货率"],["commission","佣金"],["paid","付费"],["threshold","亏损预警线（净利率低于）"]];
-      c.innerHTML=`<div class="card-head"><h2 class="card-title"><span class="title-icon">⚙️</span>默认值设置</h2></div>`+
+      c.innerHTML=`<div class="card-head"><h2 class="card-title"><span class="title-icon">⚙️</span>默认值设置</h2></div>`
+        + `<div class="set-presets"><label>平台预设：</label>`
+        + PLATFORM_PRESETS.map((p, i) => `<button type="button" class="preset-btn" onclick="applyPreset(${i})">${p.name}</button>`).join("")
+        + `</div>`+
         rows.map(([k,l])=>`<div class="set-row"><span>${l}</span><div class="input-wrap"><input id="set_${k}" inputmode="decimal" value="${SET[k]}"></div><span>%</span></div>`).join("")+
         `<button class="btn primary" type="button" style="width:100%" onclick="saveSettings()">保存设置</button>
          <p class="hint">保存后打开/一键清空按新默认值带出，存在本机浏览器。</p>`;
@@ -1561,9 +1664,36 @@
       list.forEach(r=>{const m=String(r.time).match(/(\d{4})[\/\-年](\d{1,2})/);const key=m?`${m[1]}-${String(m[2]).padStart(2,"0")}`:"未知月份";
         groups[key]=(groups[key]||0)+recMetrics(r).net;});
       const keys=Object.keys(groups).sort().reverse();
-      document.getElementById("monthlyBox").innerHTML=keys.length?
-        keys.map(k=>`<div class="month-row"><span>${k}</span><strong style="color:${groups[k]<0?"var(--bad)":"var(--good)"}">${signed(groups[k])}</strong></div>`).join("")
-        :`<div class="history-empty">保存利润表记录后，这里按月汇总补后利润</div>`;
+      if (!keys.length) {
+        document.getElementById("monthlyBox").innerHTML = `<div class="history-empty">保存利润表记录后，这里按月汇总补后利润</div>`;
+        return;
+      }
+      const recentKeys = keys.slice(0, 12).reverse();
+      const values = recentKeys.map(k => groups[k]);
+      const maxAbs = Math.max(...values.map(Math.abs), 1);
+      const barW = 34, gap = 14, leftPad = 16, halfH = 60, bottomPad = 28;
+      const zeroY = halfH + 12;
+      const svgW = recentKeys.length * (barW + gap) + leftPad + gap;
+      const svgH = halfH * 2 + bottomPad + 12;
+      const bars = recentKeys.map((k, i) => {
+        const val = groups[k];
+        const h = Math.max(Math.abs(val) / maxAbs * halfH, 2);
+        const x = leftPad + i * (barW + gap);
+        const y = val >= 0 ? zeroY - h : zeroY;
+        const color = val >= 0 ? "#4f46e5" : "#f04438";
+        return `<g>
+          <rect x="${x}" y="${y}" width="${barW}" height="${h}" fill="${color}" rx="3"/>
+          <text x="${x + barW / 2}" y="${val >= 0 ? y - 4 : y + h + 12}" text-anchor="middle" font-size="9" font-weight="700" fill="${val >= 0 ? "#087443" : "#d92d20"}">${fmt(val, 0)}</text>
+          <text x="${x + barW / 2}" y="${svgH - 6}" text-anchor="middle" font-size="10" fill="#98a2b3">${escapeHtml(k.slice(5))}月</text>
+        </g>`;
+      }).join("");
+      document.getElementById("monthlyBox").innerHTML = `
+        <svg class="monthly-chart" viewBox="0 0 ${svgW} ${svgH}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="利润表按月汇总柱状图">
+          <line x1="${leftPad}" y1="${zeroY}" x2="${svgW - gap}" y2="${zeroY}" stroke="#e4e9f2" stroke-width="1" stroke-dasharray="3 3"/>
+          ${bars}
+        </svg>
+        <div style="margin-top:8px">${recentKeys.map(k => `<div class="month-row"><span>${escapeHtml(k)}</span><strong style="color:${groups[k]<0?"var(--bad)":"var(--good)"}">${signed(groups[k])}</strong></div>`).join("")}</div>
+      `;
     }
     function shotData(){
       if(curPage===3){const r=reverseCalc();return{name:document.getElementById("p3_name").value||"反推定价",rate:r.hasTarget?r.target:(isNaN(r.fwdRate)?0:r.fwdRate),rateLabel:r.hasTarget?"目标毛利率":"毛利率",
@@ -1617,7 +1747,221 @@
       const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download=(String(d.name||"盈亏").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").replace(/^[. ]+|[. ]+$/g,"")||"盈亏")+".png";a.click();
     }
 
+    // ===== 敏感性分析 =====
+    let sensTouched = false;
+    function calcSensitivity() {
+      const m = window._p1;
+      const rateEl = document.getElementById("sens_rate");
+      const netEl = document.getElementById("sens_net");
+      if (!rateEl || !netEl) return;
+      if (!m || !m.price) { rateEl.textContent = "--"; netEl.textContent = "--"; return; }
+      let refund, commRate, paidRate;
+      if (!sensTouched) {
+        refund = m.refund / 100;
+        commRate = m.price ? m.comm / m.price : 0;
+        paidRate = m.price ? m.paid / m.price : 0;
+        document.getElementById("sens_refund").value = Math.min(100, Math.max(0, refund * 100));
+        document.getElementById("sens_comm").value = Math.min(20, Math.max(0, commRate * 100));
+        document.getElementById("sens_paid").value = Math.min(50, Math.max(0, paidRate * 100));
+      } else {
+        refund = parseFloat(document.getElementById("sens_refund").value) / 100;
+        commRate = parseFloat(document.getElementById("sens_comm").value) / 100;
+        paidRate = parseFloat(document.getElementById("sens_paid").value) / 100;
+      }
+      document.getElementById("sens_refund_val").textContent = fmt(refund * 100, 0) + "%";
+      document.getElementById("sens_comm_val").textContent = fmt(commRate * 100, 1) + "%";
+      document.getElementById("sens_paid_val").textContent = fmt(paidRate * 100, 0) + "%";
+      const net = m.price - m.total - m.price * commRate - m.price * paidRate;
+      const netRate = net / m.price * (1 - refund) * 100;
+      rateEl.textContent = fmt(netRate) + "%";
+      netEl.textContent = signed(net);
+      rateEl.style.color = netRate < 0 ? "var(--bad)" : "var(--good)";
+      netEl.style.color = net < 0 ? "var(--bad)" : "var(--good)";
+    }
+
+    // ===== 保本分析 =====
+    function renderBreakeven() {
+      const box = document.getElementById("p3_breakeven_result");
+      if (!box) return;
+      const r = reverseCalc();
+      const fixed = v("p3_fixed");
+      const unitProfit = r.tp ? r.profit : (r.price > 0 ? r.fwdProfit : 0);
+      const unitPrice = r.tp || r.price;
+      if (fixed > 0 && unitProfit > 0) {
+        const beUnits = fixed / unitProfit;
+        box.innerHTML = `
+          <div class="be-row"><span>单件毛利</span><strong>${fmt(unitProfit)}</strong></div>
+          <div class="be-row"><span>保本销量</span><strong>${fmt(Math.ceil(beUnits), 0)} 件</strong></div>
+          <div class="be-row"><span>保本收入</span><strong>${fmt(beUnits * unitPrice, 0)}</strong></div>`;
+      } else if (fixed > 0 && unitProfit <= 0) {
+        box.innerHTML = `<p class="hint">当前单件毛利 ≤ 0，卖多少都亏，需先调整价格或成本。</p>`;
+      } else {
+        box.innerHTML = `<p class="hint">填固定成本，并填产品成本 + 目标毛利率（或活动价）后计算保本销量。</p>`;
+      }
+    }
+
+    // ===== 草稿自动保存 =====
+    let draftReady = false;
+    let draftTimer = null;
+    function saveDraft() {
+      if (!draftReady) return;
+      clearTimeout(draftTimer);
+      draftTimer = setTimeout(() => {
+        const drafts = { _time: Date.now(), _curPage: curPage };
+        [1, 2, 3].forEach(p => {
+          const d = {};
+          document.querySelectorAll(`#page${p} input[id]:not(:disabled)`).forEach(i => {
+            if (i.type !== "range") d[i.id] = i.value;
+          });
+          d._platformFromPct = platformFromPct[`p${p}`];
+          d._taxFromPct = taxFromPct[`p${p}`];
+          if (p === 1) d._commPaidFromPct = { ...commPaidFromPct };
+          drafts[`p${p}`] = d;
+        });
+        drafts._subsidy = window._subsidyRaw || "";
+        drafts._rr = window._rr || "";
+        lsSet("profitCalcDraft", drafts);
+      }, 500);
+    }
+    function restoreDraft() {
+      const draft = lsGet("profitCalcDraft", null);
+      if (!draft || typeof draft !== "object") return;
+      [1, 2, 3].forEach(p => {
+        const d = draft[`p${p}`];
+        if (!d || typeof d !== "object") return;
+        Object.entries(d).forEach(([id, val]) => {
+          if (id.startsWith("_")) return;
+          const e = document.getElementById(id);
+          if (e && !e.disabled && e.closest(`#page${p}`)) e.value = val;
+        });
+        if (d._platformFromPct !== undefined) platformFromPct[`p${p}`] = !!d._platformFromPct;
+        if (d._taxFromPct !== undefined) taxFromPct[`p${p}`] = !!d._taxFromPct;
+        if (p === 1 && d._commPaidFromPct) Object.assign(commPaidFromPct, d._commPaidFromPct);
+      });
+      window._subsidyRaw = draft._subsidy || "";
+      window._subsidy = Math.max(0, numParse(window._subsidyRaw));
+      window._rr = draft._rr || "";
+      const subEl = document.getElementById("p2_subsidy");
+      if (subEl && subEl.value === "") subEl.value = window._subsidyRaw;
+      const rrEl = document.getElementById("p2_refundrate");
+      if (rrEl && rrEl.value === "") rrEl.value = window._rr;
+      window._rr = rrEl ? rrEl.value : window._rr;
+      if ([1,2,3].includes(draft._curPage)) {
+        curPage = draft._curPage;
+        [1, 2, 3].forEach(i => {
+          document.getElementById(`page${i}`).classList.toggle("hidden", i !== curPage);
+          const tb = document.getElementById(`tab${i}`);
+          tb.classList.toggle("on", i === curPage);
+          tb.setAttribute("aria-selected", i === curPage ? "true" : "false");
+          tb.tabIndex = i === curPage ? 0 : -1;
+        });
+      }
+    }
+
+    // ===== 分享链接 =====
+    function shareLink() {
+      const p = curPage;
+      const d = { _p: p };
+      document.querySelectorAll(`#page${p} input[id]:not(:disabled)`).forEach(i => {
+        if (i.type !== "range" && i.value.trim()) d[i.id] = i.value;
+      });
+      if (p === 2) {
+        if (window._subsidyRaw) d._subsidy = window._subsidyRaw;
+        if (window._rr) d._rr = window._rr;
+      }
+      d._platformFromPct = platformFromPct[`p${p}`];
+      d._taxFromPct = taxFromPct[`p${p}`];
+      if (p === 1) d._commPaidFromPct = { ...commPaidFromPct };
+      try {
+        const hash = btoa(encodeURIComponent(JSON.stringify(d))).replace(/=+$/, "");
+        const url = location.origin + location.pathname + "#share=" + hash;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => alert("分享链接已复制到剪贴板\n\n" + url),
+            () => prompt("复制以下链接分享：", url));
+        } else {
+          prompt("复制以下链接分享：", url);
+        }
+      } catch (e) {
+        alert("生成分享链接失败：" + e.message);
+      }
+    }
+    function loadShared() {
+      const hash = location.hash;
+      if (!hash.startsWith("#share=")) return;
+      try {
+        let b64 = hash.slice(7).replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const data = JSON.parse(decodeURIComponent(atob(b64)));
+        if (![1,2,3].includes(data._p)) return;
+        show(data._p);
+        Object.entries(data).forEach(([id, val]) => {
+          if (id.startsWith("_")) return;
+          const e = document.getElementById(id);
+          if (e && e.closest(`#page${data._p}`)) e.value = val;
+        });
+        if (data._platformFromPct !== undefined) platformFromPct[`p${data._p}`] = !!data._platformFromPct;
+        if (data._taxFromPct !== undefined) taxFromPct[`p${data._p}`] = !!data._taxFromPct;
+        if (data._p === 1 && data._commPaidFromPct) Object.assign(commPaidFromPct, data._commPaidFromPct);
+        if (data._subsidy !== undefined) { window._subsidyRaw = String(data._subsidy); document.getElementById("p2_subsidy").value = window._subsidyRaw; window._subsidy = Math.max(0, numParse(data._subsidy)); }
+        if (data._rr !== undefined) { window._rr = String(data._rr); document.getElementById("p2_refundrate").value = window._rr; }
+        history.replaceState(null, "", location.pathname + location.search);
+      } catch (e) {}
+    }
+
+    // ===== JSON 备份/恢复 =====
+    function exportJSON() {
+      const data = { version: 1, exportTime: new Date().toISOString(), records: getList(), settings: SET };
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `盈亏备份_${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    function importJSON() {
+      const input = document.createElement("input");
+      input.type = "file";
+      input.accept = ".json,application/json";
+      input.onchange = e => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = ev => {
+          try {
+            const data = JSON.parse(ev.target.result);
+            if (!data.records || !Array.isArray(data.records)) { alert("文件格式不正确：缺少 records 字段"); return; }
+            const records = data.records.filter(r => r && [1,2,3].includes(r.page) && typeof r.name === "string");
+            const merge = confirm("点击「确定」合并到现有记录\n点击「取消」覆盖现有记录");
+            if (merge) {
+              const list = getList();
+              list.push(...records);
+              lsSet("profitCalc", list);
+            } else {
+              lsSet("profitCalc", records);
+            }
+            if (data.settings && typeof data.settings === "object") {
+              ["platform1","platform2","tax1","tax2","refund","commission","paid","threshold"].forEach(k => {
+                if (data.settings[k] !== undefined && !isNaN(parseFloat(data.settings[k]))) SET[k] = String(data.settings[k]);
+              });
+              lsSet("profitCalcSettings", SET);
+              taxDefaultPct.p1 = SET.tax1; taxDefaultPct.p2 = SET.tax2;
+            }
+            renderHist(); renderMonthly(); calc();
+            alert(`已导入 ${records.length} 条记录${merge ? "（合并）" : "（覆盖）"}`);
+          } catch (err) {
+            alert("解析失败：" + err.message);
+          }
+        };
+        reader.readAsText(file);
+      };
+      input.click();
+    }
+
     calc();
+    restoreDraft();
+    loadShared();
+    calc();
+    draftReady = true;
     renderHist(); renderMonthly();
   </script>
 </body>
