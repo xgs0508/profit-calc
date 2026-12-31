@@ -496,6 +496,8 @@
     }
 
     .hint strong { color: #475467; }
+    .result-card .hint { color: rgba(255,255,255,.78); }
+    .result-card .hint strong { color: #fff; }
 
     .actions {
       display: grid;
@@ -737,6 +739,36 @@
       </div>
 
       <div class="card result-card" id="p2_result"></div>
+
+      <div class="card" id="p2_extra">
+        <div class="card-head"><h2 class="card-title"><span class="title-icon">🧮</span>收入支出汇总</h2></div>
+        <div class="result-rows">
+          <div class="result-input-row">
+            <label for="p2_inc_total">收入合计</label>
+            <div class="input-wrap"><input id="p2_inc_total" disabled value=""></div>
+            <div class="input-wrap"><input class="pct-input" id="p2_inc_total_pct" disabled value=""></div>
+            <span class="unit">%</span>
+          </div>
+          <div class="result-input-row">
+            <label for="p2_exp_total">支出合计</label>
+            <div class="input-wrap"><input id="p2_exp_total" disabled value=""></div>
+            <div class="input-wrap"><input class="pct-input" id="p2_exp_total_pct" disabled value=""></div>
+            <span class="unit">%</span>
+          </div>
+          <div class="result-input-row">
+            <label for="p2_subsidy">预计补贴（结算）</label>
+            <div class="input-wrap"><input id="p2_subsidy" inputmode="decimal" placeholder="金额" oninput="window._subsidyRaw=this.value;window._subsidy=numParse(this.value);calc()"></div>
+            <div class="input-wrap"><input class="pct-input" id="p2_subsidy_pct" disabled value=""></div>
+            <span class="unit">%</span>
+          </div>
+          <div class="result-input-row">
+            <label for="p2_refundrate">退货率（仅记录）</label>
+            <div class="input-wrap"><input id="p2_refundrate" inputmode="decimal" placeholder="%" oninput="window._rr=this.value;markInvalid()"></div>
+            <div class="input-wrap"><input class="pct-input" disabled value=""></div>
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
 
       <div class="card" id="p2_donut"></div>
 
@@ -1070,17 +1102,7 @@
       return [{label:"产品成本",value:Math.max(r.cost,0),color:DONUT_COLORS[0]},
               {label:"毛利",value:Math.max(r.profit,0),color:"#10b981"}];
     }
-    function calc() {
-      const ae = document.activeElement;
-      const fid = ae && ae.id && (ae.closest("#p2_result")) ? ae.id : null;
-      const fval = fid ? ae.value : null;
-      const fsel = fid && ae.selectionStart != null ? ae.selectionStart : null;
-      calcInner();
-      if (fid) {
-        const ne = document.getElementById(fid);
-        if (ne) { ne.focus(); try { ne.setSelectionRange(fsel, fsel); } catch (e) {} }
-      }
-    }
+    function calc() { calcInner(); }
     function updateRequiredStates() {
       const nameEl = document.getElementById("p1_name");
       const priceEl = document.getElementById("p1_price");
@@ -1113,7 +1135,7 @@
         if (e.disabled || e.type === "checkbox") return;
         const raw = String(e.value).replace(/,/g, "").trim();
         let bad = raw !== "" && (isNaN(parseFloat(raw)) || parseFloat(raw) < 0);
-        if ((e.id === "p1_refund" || e.id === "p1_refund_pct" || e.id === "p3_target_pct") && parseFloat(raw) > 100) bad = true;
+        if ((e.id === "p1_refund" || e.id === "p1_refund_pct" || e.id === "p2_refundrate" || e.id === "p3_target_pct") && parseFloat(raw) > 100) bad = true;
         e.classList.toggle("invalid", !!bad);
         if (bad) e.setAttribute("aria-invalid", "true"); else e.removeAttribute("aria-invalid");
       });
@@ -1188,7 +1210,7 @@
       const inc = base("p2");
       const exp = EXP.reduce((s, [k]) => s + v(`p2_${k}`), 0);
       const baseOp2 = exp - v("p2_goods") - v("p2_promo");
-      const subsidy = window._subsidyRaw !== undefined && window._subsidyRaw !== "" ? numParse(window._subsidyRaw) : (window._subsidy || 0);
+      const subsidy = numParse(document.getElementById("p2_subsidy").value); window._subsidy = subsidy; window._subsidyRaw = document.getElementById("p2_subsidy").value;
       const before = inc - exp;
       const after = before + subsidy;
       window._p2 = {inc,exp,before,after,subsidy,rate: inc?after/inc*100:0};
@@ -1199,36 +1221,6 @@
           <h2 class="card-title"><span class="title-icon">📊</span>利润结果</h2>
         </div>
         ${warn2?`<div class="warn-banner">⚠️ 补后利润率 ${fmt(after/inc*100)}% 低于预警线 ${thr}%</div>`:""}
-        <div class="result-rows">
-          <div class="result-input-row">
-            <label for="p2_inc_total">收入合计</label>
-            <div class="input-wrap"><input id="p2_inc_total" disabled value="${fmt(inc, 0)}"></div>
-            <div class="input-wrap"><input class="pct-input" disabled value=""></div>
-            <span class="unit">%</span>
-          </div>
-          <div class="result-input-row">
-            <label for="p2_exp_total">支出合计</label>
-            <div class="input-wrap"><input id="p2_exp_total" disabled value="${fmt(exp, 0)}"></div>
-            <div class="input-wrap"><input class="pct-input" disabled value="${inc ? fmt(exp / inc * 100) : ""}"></div>
-            <span class="unit">%</span>
-          </div>
-          <div class="result-input-row">
-            <label for="p2_subsidy">预计补贴（结算）</label>
-            <div class="input-wrap">
-              <input id="p2_subsidy" inputmode="decimal" placeholder="金额" value="${escapeHtml(window._subsidyRaw ?? (subsidy ? String(subsidy) : ""))}" oninput="window._subsidyRaw=this.value;window._subsidy=numParse(this.value);calc()">
-            </div>
-            <div class="input-wrap"><input class="pct-input" disabled value="${inc ? fmt(subsidy / inc * 100) : ""}"></div>
-            <span class="unit">%</span>
-          </div>
-          <div class="result-input-row">
-            <label for="p2_refundrate">退货率</label>
-            <div class="input-wrap">
-              <input id="p2_refundrate" inputmode="decimal" placeholder="%" value="${window._rr || ""}" oninput="window._rr=this.value">
-            </div>
-            <div class="input-wrap"><input class="pct-input" disabled value=""></div>
-            <span class="unit">%</span>
-          </div>
-        </div>
         <div class="result-grid" style="margin-top:12px">
           <div class="metric">
             <div class="metric-label">基础运营成本</div>
@@ -1247,6 +1239,10 @@
         </div>
       `;
 
+      document.getElementById("p2_inc_total").value = fmt(inc, 0);
+      document.getElementById("p2_exp_total").value = fmt(exp, 0);
+      document.getElementById("p2_exp_total_pct").value = inc ? fmt(exp / inc * 100) : "";
+      document.getElementById("p2_subsidy_pct").value = inc ? fmt(subsidy / inc * 100) : "";
       document.getElementById("p2_donut").innerHTML =
         donutHTML("支出构成", p2Segs(), inc, "补后利润率", (inc?fmt(after/inc*100):"0.00")+"%", pctClass(after),
           after < 0 ? `补后亏损 ${fmt(-after)} 未计入环形图，图例占比为各项占收入合计比例，合计可超过 100%。`
@@ -1287,8 +1283,9 @@
         time: new Date().toLocaleString("zh-CN"),
         data: {},
         result: document.getElementById(`p${n}_result`).innerText
+          + (n === 2 ? `\n收入合计 ${document.getElementById("p2_inc_total").value} 支出合计 ${document.getElementById("p2_exp_total").value} 预计补贴 ${document.getElementById("p2_subsidy").value || 0} 退货率 ${document.getElementById("p2_refundrate").value || ""}%` : "")
       };
-      document.querySelectorAll(`#page${n} input[id]`).forEach(i => o.data[i.id] = i.value);
+      document.querySelectorAll(`#page${n} input[id]`).forEach(i => { if (!i.disabled) o.data[i.id] = i.value; });
       o.data._platformFromPct = platformFromPct[`p${n}`];
       o.data._taxFromPct = taxFromPct[`p${n}`];
       if (n === 1) o.data._commPaidFromPct = { ...commPaidFromPct };
@@ -1362,6 +1359,11 @@
       window._subsidyRaw = r.data._subsidyRaw !== undefined ? String(r.data._subsidyRaw)
         : (r.data.p2_subsidy !== undefined ? String(r.data.p2_subsidy) : (window._subsidy ? String(window._subsidy) : ""));
       window._rr = r.data._rr || "";
+      if (r.page === 2) {
+        document.getElementById("p2_subsidy").value = window._subsidyRaw;
+        document.getElementById("p2_refundrate").value = r.data.p2_refundrate !== undefined ? r.data.p2_refundrate : window._rr;
+        window._rr = document.getElementById("p2_refundrate").value;
+      }
       if (r.page === 1) {
         const refundEl = document.getElementById("p1_refund");
         const refundPctEl = document.getElementById("p1_refund_pct");
@@ -1427,8 +1429,9 @@
     function reverseCalc(){
       const cost=v("p3_cost"), price=v("p3_price");
       const targetRaw=document.getElementById("p3_target_pct").value;
-      const target=numParse(targetRaw);
-      const hasTarget=targetRaw.trim()!==""&&!isNaN(target);
+      const targetValid=/^-?(\d+(\.\d*)?|\.\d+)$/.test(targetRaw.trim().replace(/,/g,""));
+      const target=targetValid?numParse(targetRaw):NaN;
+      const hasTarget=targetValid;
       const tp=(cost>0&&hasTarget&&target<100)?cost/(1-target/100):0;
       const profit=tp?tp-cost:0;
       const be=cost>0?cost:0;
@@ -1444,13 +1447,13 @@
       document.getElementById("p3_result").innerHTML=`
         <div class="card-head"><h2 class="card-title"><span class="title-icon">🎯</span>反算结果</h2></div>
         <div class="result-grid">
-          <div class="metric hero-metric good"><div class="metric-label">反推活动价${r.hasTarget?"（毛利率"+fmt(r.target)+"%)":""}</div><div class="metric-value">${r.tp?fmt(r.tp):"—"}</div></div>
+          <div class="metric hero-metric ${r.tp?pctClass(r.profit):""}"><div class="metric-label">反推活动价${r.hasTarget?"（毛利率"+fmt(r.target)+"%)":""}</div><div class="metric-value">${r.tp?fmt(r.tp):"—"}</div></div>
           <div class="metric"><div class="metric-label">毛利金额</div><div class="metric-value">${r.tp?signed(r.profit):"—"}</div></div>
           <div class="metric"><div class="metric-label">保本价（毛利率0）</div><div class="metric-value">${r.be?fmt(r.be):"—"}</div></div>
           <div class="metric"><div class="metric-label">活动价正算毛利率</div><div class="metric-value">${isNaN(r.fwdRate)?"—":fmt(r.fwdRate)+"%"}</div></div>
           <div class="metric"><div class="metric-label">正算毛利金额</div><div class="metric-value">${r.price>0?signed(r.fwdProfit):"—"}</div></div>
         </div>
-        <p class="hint">${r.cost>0?(r.tp?"点下方按钮把反推活动价带回商品盈亏表。":(r.hasTarget?"目标毛利率需小于 100%。":"填目标毛利率后反推活动价；填活动价可正算毛利率。")):"先填产品成本，再填目标毛利率。"}</p>`;
+        <p class="hint">${r.cost>0?(r.tp?"点下方按钮把反推活动价带回商品盈亏表。":(r.hasTarget?"目标毛利率需小于 100%。":(document.getElementById("p3_target_pct").value.trim()!==""?"目标毛利率请输入数字。":"填目标毛利率后反推活动价；填活动价可正算毛利率。"))):"先填产品成本，再填目标毛利率。"}</p>`;
     }
     function applyTargetPrice(){
       const r=reverseCalc();
@@ -1480,14 +1483,32 @@
       c.classList.remove("hidden");
     }
     function saveSettings(){
+      const old={...SET};
       ["platform1","platform2","tax1","tax2","refund","commission","paid","threshold"].forEach(k=>SET[k]=document.getElementById("set_"+k).value||"0");
       lsSet("profitCalcSettings",SET);
       taxDefaultPct.p1=SET.tax1; taxDefaultPct.p2=SET.tax2;
-      calc();alert("设置已保存，清空或重新打开时按新默认值带出");
+      // 立即刷新仍停留在旧默认、未手动改过的字段
+      if(platformFromPct.p1&&document.getElementById("p1_platform_pct").value===String(old.platform1))document.getElementById("p1_platform_pct").value=SET.platform1;
+      if(platformFromPct.p2&&document.getElementById("p2_platform_pct").value===String(old.platform2))document.getElementById("p2_platform_pct").value=SET.platform2;
+      if(taxFromPct.p1&&document.getElementById("p1_tax_pct").value===String(old.tax1))document.getElementById("p1_tax_pct").value=SET.tax1;
+      if(taxFromPct.p2&&document.getElementById("p2_tax_pct").value===String(old.tax2))document.getElementById("p2_tax_pct").value=SET.tax2;
+      if(document.getElementById("p1_refund").value===String(old.refund)&&document.getElementById("p1_refund_pct").value===String(old.refund)){document.getElementById("p1_refund").value=SET.refund;document.getElementById("p1_refund_pct").value=SET.refund;}
+      ["commission","paid"].forEach(k=>{if(commPaidFromPct[k]&&document.getElementById(`p1_${k}_pct`).value===String(old[k]))document.getElementById(`p1_${k}_pct`).value=SET[k];});
+      calc();alert("设置已保存，未手动改过的字段已按新默认值刷新");
     }
 
     function recMetrics(r){
       const d=(r.data&&typeof r.data==="object")?r.data:{}, num=id=>numParse(d[id]);
+      if(r.page===3){
+        const cost=num("p3_cost"),targetRaw=String(d.p3_target_pct??"").trim();
+        const targetValid=/^-?(\d+(\.\d*)?|\.\d+)$/.test(targetRaw.replace(/,/g,""));
+        const target=targetValid?numParse(targetRaw):NaN;
+        const tp=(cost>0&&targetValid&&target<100)?cost/(1-target/100):0;
+        const price=num("p3_price");
+        const rate=tp?target:(price>0?(price-cost)/price*100:0);
+        const net=tp?tp-cost:(price>0?price-cost:0);
+        return {rate,net,base:tp||price,parts:[["产品成本",cost],["毛利",Math.max(net,0)]].filter(x=>x[1]>0)};
+      }
       if(r.page===1){
         const price=num("p1_price"),cost=num("p1_cost");
         const baseOp=["logistics","insurance","platform","tax","labor","aftersale"].reduce((s,k)=>s+num("p1_"+k),0);
@@ -1519,7 +1540,7 @@
       const list=getList();
       if(!list.length){alert("暂无记录");return;}
       const rows=[["名称","类型","时间","备注","净利率/利润率%","净利/利润额","结果摘要"]];
-      list.forEach(r=>{const m=recMetrics(r);rows.push([r.name,r.page===1?"商品盈亏":"利润盈亏",r.time,r.note||"",fmt(m.rate),fmt(m.net),(r.result||"").replace(/\s+/g," ")])});
+      list.forEach(r=>{const m=recMetrics(r);rows.push([r.name,r.page===1?"商品盈亏":r.page===3?"反推定价":"利润盈亏",r.time,r.note||"",fmt(m.rate),fmt(m.net),(r.result||"").replace(/\s+/g," ")])});
       const csv="\ufeff"+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
       const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
       a.download="盈亏记录.csv";a.click();URL.revokeObjectURL(a.href);
@@ -1557,7 +1578,8 @@
     }
     function exportPNG(){
       const d=shotData(),cv=document.createElement("canvas");
-      cv.width=750;cv.height=Math.max(1050,760+d.lines.length*46+50);
+      const segs0=(curPage===3?p3Segs():curPage===1?p1Segs():p2Segs()).filter(a=>a.value>0);
+      cv.width=750;cv.height=Math.max(1050,760+segs0.length*36+20+d.lines.length*46+50);
       const x=cv.getContext("2d");x.fillStyle="#f4f7fb";x.fillRect(0,0,750,cv.height);
       x.fillStyle="#fff";x.beginPath();
       if (x.roundRect) x.roundRect(35,35,680,cv.height-70,28); else x.rect(35,35,680,cv.height-70);
@@ -1574,7 +1596,14 @@
       if(!tot){x.strokeStyle="#e4e9f2";x.lineWidth=52;x.beginPath();x.arc(375,500,130,0,Math.PI*2);x.stroke();}
       segs.forEach(a=>{const sw=a.value/tot*Math.PI*2;
         x.strokeStyle=a.color;x.lineWidth=52;x.beginPath();x.arc(375,500,130,ang,ang+sw);x.stroke();ang+=sw;});
-      x.textAlign="left";x.font="27px sans-serif";let y=730;
+      x.textAlign="center";x.fillStyle="#667085";x.font="24px sans-serif";x.fillText(d.rateLabel,375,478);
+      x.fillStyle=d.rate<0?"#d92d20":"#087443";x.font="bold 44px sans-serif";x.fillText(fmt(d.rate)+"%",375,528);
+      x.textAlign="left";x.font="25px sans-serif";let y=700;
+      const denom=curPage===1?(window._p1?.price||tot):curPage===2?(window._p2?.inc||tot):(reverseCalc().tp||tot);
+      segs.forEach(a=>{x.fillStyle=a.color;x.beginPath();x.arc(105,y-8,9,0,Math.PI*2);x.fill();
+        x.fillStyle="#475467";x.fillText(a.label,130,y);
+        x.fillStyle="#101828";x.textAlign="right";x.fillText(fmt(a.value/(denom>0?denom:tot)*100)+"%",660,y);x.textAlign="left";y+=36;});
+      y+=20;x.font="27px sans-serif";
       d.lines.forEach(([l,val])=>{x.fillStyle="#667085";x.fillText(l,90,y);x.fillStyle="#101828";x.textAlign="right";x.fillText(val,660,y);x.textAlign="left";y+=46;});
       const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download=(String(d.name||"盈亏").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").replace(/^[. ]+|[. ]+$/g,"")||"盈亏")+".png";a.click();
     }
