@@ -726,6 +726,21 @@
       z-index: 2;
     }
 
+
+    /* 页内两列容器：手机/平板拆开按原顺序单列，电脑左右独立堆叠 */
+    #page1, #page2, #page3 { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
+    .col { display: contents; }
+    .col > * { margin-bottom: 0; min-width: 0; }
+    #page1 .col-main > :nth-child(1), #page2 .col-main > :nth-child(1), #page3 .col-main > :nth-child(1) { order: 1; }
+    #page1 .col-side > :nth-child(1), #page2 .col-side > :nth-child(1), #page3 .col-side > :nth-child(1) { order: 2; }
+    #page1 .col-side > :nth-child(2), #page2 .col-side > :nth-child(2) { order: 3; }
+    #page1 .col-side > :nth-child(3), #page2 .col-side > :nth-child(3) { order: 4; }
+    #page1 .col-main > :nth-child(2), #page2 .col-main > :nth-child(2) { order: 5; }
+    #page1 .col-main > :nth-child(3), #page2 .col-main > :nth-child(3) { order: 6; }
+    #page3 .col-main > :nth-child(2) { order: 3; }
+    #page3 .col-main > :nth-child(3) { order: 4; }
+    #page1 .actions, #page2 .actions, #page3 .actions { margin: 0; }
+
     /* ===== 平板 / 电脑端自适应（手机端保持原布局） ===== */
     /* 平板：641–899px，单列加宽，结果与历史多列 */
     @media (min-width: 641px) and (max-width: 899px) {
@@ -757,8 +772,8 @@
       .hero { margin-bottom: 4px; }
       h1 { font-size: 44px; }
       .subtitle { font-size: 15px; }
-      .tabs { max-width: 720px; }
-      .toolbar { max-width: 720px; }
+      /* 顶部与下方两列同宽对齐，不再限宽靠左留白 */
+      .tabs, .toolbar { width: 100%; max-width: none; }
       .card { padding: 22px; }
 
       #page1, #page2, #page3 {
@@ -768,26 +783,15 @@
         align-items: start;
         margin-bottom: 18px;
       }
-      #page1 > *, #page2 > *, #page3 > * { min-width: 0; margin-bottom: 0; }
-      #page1 { grid-template-areas: "input result" "input donut" "note sens" "actions sens"; }
-      #page1 > :nth-child(1) { grid-area: input; }
-      #page1 > :nth-child(2) { grid-area: result; }
-      #page1 > :nth-child(3) { grid-area: donut; }
-      #page1 > :nth-child(4) { grid-area: sens; }
-      #page1 > :nth-child(5) { grid-area: note; }
-      #page1 > :nth-child(6) { grid-area: actions; }
-      #page2 { grid-template-areas: "input result" "input extra" "note donut" "actions donut"; }
-      #page2 > :nth-child(1) { grid-area: input; }
-      #page2 > :nth-child(2) { grid-area: result; }
-      #page2 > :nth-child(3) { grid-area: extra; }
-      #page2 > :nth-child(4) { grid-area: donut; }
-      #page2 > :nth-child(5) { grid-area: note; }
-      #page2 > :nth-child(6) { grid-area: actions; }
-      #page3 { grid-template-areas: "input result" "be result" "actions actions"; }
-      #page3 > :nth-child(1) { grid-area: input; }
-      #page3 > :nth-child(2) { grid-area: result; }
-      #page3 > :nth-child(3) { grid-area: be; }
-      #page3 > :nth-child(4) { grid-area: actions; }
+      /* 左右列各自独立堆叠，互不撑高：按钮紧跟左列备注卡 */
+      .col {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        min-width: 0;
+        align-self: start;
+      }
+      .col > * { min-width: 0; margin-bottom: 0; }
       .actions { margin: 0; }
 
       .field-row, .result-input-row {
@@ -1017,8 +1021,9 @@
       body::before { display: none !important; }
       .tabs, .toolbar, .actions, .hero-badge, .footer, .history-list, .hist-tools, .delete-btn, .hist-check, #settingsCard, #shotOverlay, #p1_sensitivity, .tpl-bar { display: none !important; }
       .shell { padding: 0; max-width: 100%; width: 100%; display: block; }
-      #page1, #page2, #page3 { display: block; }
-      .card { margin-bottom: 14px; }
+      #page1, #page2, #page3 { display: flex; flex-direction: column; gap: 14px; }
+      .col { display: contents; }
+      .col > * { margin-bottom: 0; }
       .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; background: #fff !important; }
       .result-card { background: #fff !important; color: #000 !important; border: 1px solid #ddd; }
       .result-card::before { display: none; }
@@ -1062,6 +1067,7 @@
     <section class="card hidden" id="settingsCard"></section>
 
     <section id="page1" role="tabpanel" aria-labelledby="tab1">
+      <div class="col col-main">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="title-icon">🧾</span>商品盈亏表</h2>
@@ -1072,6 +1078,18 @@
         <div id="p1_rows"></div>
       </div>
 
+      <div class="card">
+        <input class="note-field" id="p1_note" placeholder="备注：比如 8月活动价" autocomplete="off">
+        <input class="note-field" id="p1_tags" placeholder="标签，用逗号分隔，如：8月,拼多多,净水器" autocomplete="off" style="margin-top:8px">
+        <p class="hint">先填活动价，之后每项填金额自动算点位、填点位自动算金额。结算 ROI 按原表反推为 <strong>1 ÷ 净利率</strong>，如与你的口径不同可再调整。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" onclick="clearPage(1)">一键清空</button>
+        <button class="btn primary" type="button" onclick="saveRec(1)">保存这次计算</button>
+      </div>
+          </div>
+      <div class="col col-side">
       <div class="card result-card" id="p1_result"></div>
 
       <div class="card" id="p1_donut"></div>
@@ -1103,19 +1121,11 @@
         </div>
       </div>
 
-      <div class="card">
-        <input class="note-field" id="p1_note" placeholder="备注：比如 8月活动价" autocomplete="off">
-        <input class="note-field" id="p1_tags" placeholder="标签，用逗号分隔，如：8月,拼多多,净水器" autocomplete="off" style="margin-top:8px">
-        <p class="hint">先填活动价，之后每项填金额自动算点位、填点位自动算金额。结算 ROI 按原表反推为 <strong>1 ÷ 净利率</strong>，如与你的口径不同可再调整。</p>
-      </div>
-
-      <div class="actions">
-        <button class="btn" type="button" onclick="clearPage(1)">一键清空</button>
-        <button class="btn primary" type="button" onclick="saveRec(1)">保存这次计算</button>
-      </div>
+            </div>
     </section>
 
     <section id="page2" class="hidden" role="tabpanel" aria-labelledby="tab2">
+      <div class="col col-main">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="title-icon">💼</span>利润盈亏表</h2>
@@ -1128,6 +1138,18 @@
         <div id="p2_exp"></div>
       </div>
 
+      <div class="card">
+        <input class="note-field" id="p2_note" placeholder="备注" autocomplete="off">
+        <input class="note-field" id="p2_tags" placeholder="标签，用逗号分隔" autocomplete="off" style="margin-top:8px">
+        <p class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额 / 点位双向计算。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" onclick="clearPage(2)">一键清空</button>
+        <button class="btn primary" type="button" onclick="saveRec(2)">保存这次计算</button>
+      </div>
+          </div>
+      <div class="col col-side">
       <div class="card result-card" id="p2_result"></div>
 
       <div class="card" id="p2_extra">
@@ -1163,19 +1185,11 @@
 
       <div class="card" id="p2_donut"></div>
 
-      <div class="card">
-        <input class="note-field" id="p2_note" placeholder="备注" autocomplete="off">
-        <input class="note-field" id="p2_tags" placeholder="标签，用逗号分隔" autocomplete="off" style="margin-top:8px">
-        <p class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额 / 点位双向计算。</p>
-      </div>
-
-      <div class="actions">
-        <button class="btn" type="button" onclick="clearPage(2)">一键清空</button>
-        <button class="btn primary" type="button" onclick="saveRec(2)">保存这次计算</button>
-      </div>
+            </div>
     </section>
 
     <section id="page3" class="hidden" role="tabpanel" aria-labelledby="tab3">
+      <div class="col col-main">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="title-icon">🎯</span>反推定价</h2>
@@ -1203,8 +1217,6 @@
         <button class="btn" type="button" style="width:100%" onclick="importFromP1()">⬇️ 从商品盈亏表带入成本</button>
       </div>
 
-      <div class="card result-card" id="p3_result"></div>
-
       <div class="card" id="p3_breakeven">
         <div class="card-head"><h2 class="card-title"><span class="title-icon">⚖️</span>保本分析</h2></div>
         <div class="field-row">
@@ -1220,6 +1232,11 @@
         <button class="btn" type="button" onclick="clearPage(3)">一键清空</button>
         <button class="btn primary" type="button" id="p3_apply" onclick="applyTargetPrice()">把目标价带回商品表</button>
       </div>
+          </div>
+      <div class="col col-side">
+      <div class="card result-card" id="p3_result"></div>
+
+            </div>
     </section>
 
     <section class="card">
