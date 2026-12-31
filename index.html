@@ -726,6 +726,105 @@
       z-index: 2;
     }
 
+    /* ===== 平板 / 电脑端自适应（手机端保持原布局） ===== */
+    /* 平板：641–899px，单列加宽，结果与历史多列 */
+    @media (min-width: 641px) and (max-width: 899px) {
+      .shell { width: min(840px, 100%); padding: 36px 24px 56px; }
+      .field-row, .result-input-row {
+        grid-template-columns: minmax(130px, 1.2fr) minmax(150px, 1fr) 120px 20px;
+        gap: 12px;
+      }
+      .donut-svg { width: 168px; height: 168px; }
+      .history-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #settingsCard .set-row { max-width: 520px; }
+      #shotOverlay > * { max-width: 680px; margin-left: auto; margin-right: auto; }
+    }
+
+    /* 电脑：≥900px，左输入右结果两列 */
+    @media (min-width: 900px) {
+      .shell {
+        width: min(1240px, 100%);
+        padding: 40px 32px 64px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 18px;
+        align-items: start;
+      }
+      .shell > * { grid-column: 1 / -1; min-width: 0; }
+      /* 历史记录与按月汇总并排（shell 内第 5、6 个 section） */
+      .shell > section.card:nth-of-type(5),
+      .shell > section.card:nth-of-type(6) { grid-column: auto; margin-bottom: 0; }
+      .hero { margin-bottom: 4px; }
+      h1 { font-size: 44px; }
+      .subtitle { font-size: 15px; }
+      .tabs { max-width: 720px; }
+      .toolbar { max-width: 720px; }
+      .card { padding: 22px; }
+
+      #page1, #page2, #page3 {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+        gap: 16px;
+        align-items: start;
+        margin-bottom: 18px;
+      }
+      #page1 > *, #page2 > *, #page3 > * { min-width: 0; margin-bottom: 0; }
+      #page1 { grid-template-areas: "input result" "input donut" "note sens" "actions sens"; }
+      #page1 > :nth-child(1) { grid-area: input; }
+      #page1 > :nth-child(2) { grid-area: result; }
+      #page1 > :nth-child(3) { grid-area: donut; }
+      #page1 > :nth-child(4) { grid-area: sens; }
+      #page1 > :nth-child(5) { grid-area: note; }
+      #page1 > :nth-child(6) { grid-area: actions; }
+      #page2 { grid-template-areas: "input result" "input extra" "note donut" "actions donut"; }
+      #page2 > :nth-child(1) { grid-area: input; }
+      #page2 > :nth-child(2) { grid-area: result; }
+      #page2 > :nth-child(3) { grid-area: extra; }
+      #page2 > :nth-child(4) { grid-area: donut; }
+      #page2 > :nth-child(5) { grid-area: note; }
+      #page2 > :nth-child(6) { grid-area: actions; }
+      #page3 { grid-template-areas: "input result" "be result" "actions actions"; }
+      #page3 > :nth-child(1) { grid-area: input; }
+      #page3 > :nth-child(2) { grid-area: result; }
+      #page3 > :nth-child(3) { grid-area: be; }
+      #page3 > :nth-child(4) { grid-area: actions; }
+      .actions { margin: 0; }
+
+      .field-row, .result-input-row {
+        grid-template-columns: minmax(118px, 1.15fr) minmax(130px, 1fr) 108px 18px;
+        gap: 11px;
+      }
+      .field-label, .result-input-row label { font-size: 14.5px; }
+      .donut-svg { width: 172px; height: 172px; }
+      .donut-wrap { gap: 22px; }
+      .legend-row { font-size: 14px; }
+      .sens-row { grid-template-columns: 96px 1fr 60px; }
+
+      /* 设置卡：默认值两列排 */
+      #settingsCard {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 28px;
+        align-items: center;
+      }
+      #settingsCard > .card-head,
+      #settingsCard > .set-presets,
+      #settingsCard > .btn,
+      #settingsCard > .hint { grid-column: 1 / -1; }
+      #settingsCard .set-row { margin: 6px 0; }
+
+      .history-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .monthly-chart { max-height: 260px; }
+      #shotOverlay { padding: 36px 24px; }
+      #shotOverlay > * { max-width: 720px; margin-left: auto; margin-right: auto; }
+      .footer { margin-top: 4px; }
+    }
+
+    /* 大屏：≥1400px，再加宽一点 */
+    @media (min-width: 1400px) {
+      .shell { width: min(1360px, 100%); }
+    }
+
     /* ===== 深色模式 ===== */
     @media (prefers-color-scheme: dark) {
       :root {
@@ -917,7 +1016,9 @@
       body { background: #fff !important; }
       body::before { display: none !important; }
       .tabs, .toolbar, .actions, .hero-badge, .footer, .history-list, .hist-tools, .delete-btn, .hist-check, #settingsCard, #shotOverlay, #p1_sensitivity, .tpl-bar { display: none !important; }
-      .shell { padding: 0; max-width: 100%; }
+      .shell { padding: 0; max-width: 100%; width: 100%; display: block; }
+      #page1, #page2, #page3 { display: block; }
+      .card { margin-bottom: 14px; }
       .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; background: #fff !important; }
       .result-card { background: #fff !important; color: #000 !important; border: 1px solid #ddd; }
       .result-card::before { display: none; }
