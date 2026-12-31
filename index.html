@@ -504,6 +504,7 @@
     #p2_extra .result-input-row input:focus { border-color: #818cf8; background: #fff; box-shadow: 0 0 0 4px rgba(99,102,241,.12); }
     #p2_extra .result-input-row input:disabled { color: var(--muted); background: #f2f5fa; }
     #p2_extra .result-input-row .unit { color: var(--muted); }
+    #p2_extra .result-rows { margin-top: 0; }
 
     .actions {
       display: grid;
@@ -747,7 +748,7 @@
       <div class="card result-card" id="p2_result"></div>
 
       <div class="card" id="p2_extra">
-        <div class="card-head"><h2 class="card-title"><span class="title-icon">🧮</span>收入支出汇总</h2></div>
+        <div class="card-head"><h2 class="card-title"><span class="title-icon">🧮</span>收入支出与补贴</h2></div>
         <div class="result-rows">
           <div class="result-input-row">
             <label for="p2_inc_total">收入合计</label>
@@ -763,7 +764,7 @@
           </div>
           <div class="result-input-row">
             <label for="p2_subsidy">预计补贴（结算）</label>
-            <div class="input-wrap"><input id="p2_subsidy" inputmode="decimal" placeholder="金额" oninput="window._subsidyRaw=this.value;window._subsidy=numParse(this.value);calc()"></div>
+            <div class="input-wrap"><input id="p2_subsidy" inputmode="decimal" placeholder="金额" oninput="calc()"></div>
             <div class="input-wrap"><input class="pct-input" id="p2_subsidy_pct" disabled value=""></div>
             <span class="unit">%</span>
           </div>
@@ -774,6 +775,7 @@
             <span class="unit">%</span>
           </div>
         </div>
+        <p class="hint">预计补贴填正数，负数按 0 计算。</p>
       </div>
 
       <div class="card" id="p2_donut"></div>
@@ -1092,9 +1094,9 @@
     function p1Segs() {
       const m = window._p1 || {};
       return [
-        ["产品成本", m.cost||0], ["物流成本", v("p1_logistics")], ["运费险", v("p1_insurance")],
-        ["平台扣点", v("p1_platform")], ["税务", v("p1_tax")], ["人工", v("p1_labor")],
-        ["售后", v("p1_aftersale")], ["佣金", m.comm||0], ["付费", m.paid||0],
+        ["产品成本", m.cost||0], ["物流成本", m.logistics||0], ["运费险", m.insurance||0],
+        ["平台扣点", m.platform||0], ["税务", m.tax||0], ["人工", m.labor||0],
+        ["售后", m.aftersale||0], ["佣金", m.comm||0], ["付费", m.paid||0],
         ["净利", Math.max(m.net||0,0)]
       ].map(([label,value],i)=>({label,value,color: label==="净利" ? "#10b981" : DONUT_COLORS[i]}));
     }
@@ -1167,7 +1169,7 @@
       const refund = Math.min(Math.max(v("p1_refund"), 0), 100) / 100; // 退货率超100%按100%算，避免净利率符号翻转
       const net = price - total - comm - paid;
       const netRate = price ? net / price * (1 - refund) * 100 : 0;
-      window._p1 = {price,cost,baseOp,total,comm,paid,refund:refund*100,net,netRate};
+      window._p1 = {price,cost,baseOp,total,comm,paid,refund:refund*100,net,netRate,logistics:v("p1_logistics"),insurance:v("p1_insurance"),platform:v("p1_platform"),tax:v("p1_tax"),labor:v("p1_labor"),aftersale:v("p1_aftersale")};
       const thr = numParse(SET.threshold);
       const warn1 = price && netRate < thr;
 
@@ -1216,7 +1218,7 @@
       const inc = base("p2");
       const exp = EXP.reduce((s, [k]) => s + v(`p2_${k}`), 0);
       const baseOp2 = exp - v("p2_goods") - v("p2_promo");
-      const subsidy = numParse(document.getElementById("p2_subsidy").value); window._subsidy = subsidy; window._subsidyRaw = document.getElementById("p2_subsidy").value;
+      const subsidy = Math.max(0, numParse(document.getElementById("p2_subsidy").value)); // 补贴负数按0算 window._subsidy = subsidy; window._subsidyRaw = document.getElementById("p2_subsidy").value;
       const before = inc - exp;
       const after = before + subsidy;
       window._p2 = {inc,exp,before,after,subsidy,rate: inc?after/inc*100:0};
@@ -1367,8 +1369,9 @@
         : (r.data.p2_subsidy !== undefined ? String(r.data.p2_subsidy) : (window._subsidy ? String(window._subsidy) : ""));
       window._rr = r.data._rr || "";
       if (r.page === 2) {
-        document.getElementById("p2_subsidy").value = window._subsidyRaw;
-        document.getElementById("p2_refundrate").value = r.data.p2_refundrate !== undefined ? r.data.p2_refundrate : window._rr;
+        // p2_subsidy/p2_refundrate 已由上面的批量恢复填好；仅旧记录缺字段时补
+        if (r.data.p2_subsidy === undefined) document.getElementById("p2_subsidy").value = window._subsidyRaw;
+        if (r.data.p2_refundrate === undefined) document.getElementById("p2_refundrate").value = window._rr;
         window._rr = document.getElementById("p2_refundrate").value;
       }
       if (r.page === 1) {
@@ -1526,7 +1529,7 @@
       const inc=num("p2_settle")+num("p2_refundpart");
       const oldVal=k=>(d["p2_"+k]!==undefined&&d["p2_"+k]!=="")?num("p2_"+k):(k==="labor"?num("p2_staff"):k==="aftersale"?num("p2_renew"):0);
       const exp=EXP.reduce((s,[k])=>s+oldVal(k),0);
-      const after=inc-exp+numParse(d._subsidyRaw!==undefined&&d._subsidyRaw!==""?d._subsidyRaw:d._subsidy);
+      const after=inc-exp+Math.max(0,numParse(d._subsidyRaw!==undefined&&d._subsidyRaw!==""?d._subsidyRaw:d._subsidy));
       return {rate:inc?after/inc*100:0,net:after,base:inc,
         parts:EXP.map(([k,l])=>[l,oldVal(k)]).filter(x=>x[1]>0)};
     }
@@ -1585,8 +1588,8 @@
     }
     function exportPNG(){
       const d=shotData(),cv=document.createElement("canvas");
-      const segs0=(curPage===3?p3Segs():curPage===1?p1Segs():p2Segs()).filter(a=>a.value>0);
-      cv.width=750;cv.height=Math.max(1050,760+segs0.length*36+20+d.lines.length*46+50);
+      const segs=(curPage===3?p3Segs():curPage===1?p1Segs():p2Segs()).filter(a=>a.value>0);
+      cv.width=750;cv.height=Math.max(1050,760+segs.length*36+20+d.lines.length*46+50);
       const x=cv.getContext("2d");x.fillStyle="#f4f7fb";x.fillRect(0,0,750,cv.height);
       x.fillStyle="#fff";x.beginPath();
       if (x.roundRect) x.roundRect(35,35,680,cv.height-70,28); else x.rect(35,35,680,cv.height-70);
@@ -1598,7 +1601,6 @@
       x.fillStyle=d.rate<0?"#d92d20":"#4f46e5";x.font="bold 96px sans-serif";x.fillText(fmt(d.rate)+"%",375,240);
       x.fillStyle="#667085";x.font="28px sans-serif";x.fillText(d.rateLabel,375,290);
       // donut from legend segments of current page
-      const segs=(curPage===3?p3Segs():curPage===1?p1Segs():p2Segs()).filter(a=>a.value>0);
       const tot=segs.reduce((s,a)=>s+a.value,0);let ang=-Math.PI/2;
       if(!tot){x.strokeStyle="#e4e9f2";x.lineWidth=52;x.beginPath();x.arc(375,500,130,0,Math.PI*2);x.stroke();}
       segs.forEach(a=>{const sw=a.value/tot*Math.PI*2;
