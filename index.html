@@ -699,6 +699,25 @@
     .shot-sub{text-align:center;color:var(--muted);margin-bottom:14px}
     .month-row{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
 
+    /* iOS Safari：输入框字号<16px 聚焦时会自动放大整页，统一提到 16px 阻止整页缩放；
+       改为只让被点的输入框本身轻微放大+光环高亮（transform 不影响布局，不撑出横向滚动） */
+    input, select, textarea { font-size: 16px !important; }
+    .input-wrap input, .result-input-row input, .name-field, .note-field, .set-row input {
+      transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .input-wrap input:focus, .result-input-row input:focus, .set-row input:focus {
+      transform: scale(1.05);
+      transform-origin: center;
+      position: relative;
+      z-index: 2;
+    }
+    .name-field:focus, .note-field:focus {
+      transform: scale(1.015);
+      transform-origin: center;
+      position: relative;
+      z-index: 2;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
     }
