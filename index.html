@@ -1,124 +1,1005 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>电商盈亏计算</title>
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="盈亏计算">
-<meta name="theme-color" content="#4f46e5"><link rel="manifest" href="/manifest.json">
-<link rel="apple-touch-icon" href="/icon.svg">
-<style>
-*{box-sizing:border-box;font-family:-apple-system,"PingFang SC",sans-serif;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:#eef0f7;color:#1c1e26;padding:10px 10px 28px}
-.wrap{max-width:480px;margin:auto}
-h1{font-size:19px;margin:4px 2px 10px}
-.tabs{display:flex;background:#dde0ee;border-radius:13px;padding:4px;margin-bottom:10px}
-.tab{flex:1;text-align:center;padding:9px;border-radius:10px;font-size:15px;color:#666;cursor:pointer}
-.tab.on{background:#fff;color:#111;font-weight:700;box-shadow:0 1px 5px rgba(0,0,0,.12)}
-.card{background:#fff;border-radius:17px;padding:13px 14px;margin-bottom:10px;box-shadow:0 2px 10px rgba(30,30,80,.06)}
-.title{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:800;margin-bottom:8px}
-.title input{flex:1;min-width:0;border:1.5px solid #e5484d;border-radius:9px;padding:8px;font-size:15px;background:#fff7f7}
-.req{color:#e5484d;font-size:12px;white-space:nowrap}
-.sec{font-size:13px;font-weight:800;color:#4f46e5;margin:11px 0 2px}
-.row{display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid #f0f0f4;font-size:14px}
-.lab{width:112px;color:#555;flex:none}
-.row input{flex:1;min-width:0;border:1px solid #e2e2ea;border-radius:8px;padding:7px 8px;text-align:right;font-size:15px;background:#fafafc}
-.row input.pctin{flex:0 0 76px;color:#4f46e5;font-weight:600}
-.unit{width:14px;color:#999;font-size:12px}
-.sum{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:14px}
-.big{font-size:20px;font-weight:800;color:#e5484d}.neg{color:#0a7d42}
-.btns{display:flex;gap:9px}.btn{flex:1;text-align:center;padding:12px;border-radius:13px;font-size:15px;border:1px solid #ddd;background:#fff;cursor:pointer}
-.btn.primary{background:#4f46e5;color:#fff;border:none;font-weight:700}
-.note{width:100%;border:1px solid #e2e2ea;border-radius:9px;padding:9px;font-size:14px;background:#fafafc}
-.hist div{padding:9px 0;border-bottom:1px solid #f0f0f4;font-size:14px;cursor:pointer}
-.hist small{color:#888}.del{float:right;color:#e5484d}
-.hidden{display:none}.hint{font-size:12px;color:#999;margin-top:6px;line-height:1.5}
-</style></head><body><div class="wrap">
-<h1>电商盈亏计算</h1>
-<div class="tabs"><div class="tab on" id="tab1" onclick="show(1)">商品盈亏</div><div class="tab" id="tab2" onclick="show(2)">利润盈亏</div></div>
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>电商盈亏计算</title>
+  <meta name="theme-color" content="#101828">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: rgba(255,255,255,.88);
+      --surface-solid: #fff;
+      --ink: #101828;
+      --muted: #667085;
+      --faint: #98a2b3;
+      --line: #e4e9f2;
+      --primary: #4f46e5;
+      --primary-soft: #eef2ff;
+      --primary-deep: #3730a3;
+      --good: #087443;
+      --good-soft: #e7f7ef;
+      --bad: #d92d20;
+      --bad-soft: #fff0ee;
+      --warning: #b54708;
+      --warning-soft: #fffaeb;
+      --shadow: 0 18px 50px rgba(16,24,40,.10);
+      --shadow-sm: 0 8px 24px rgba(16,24,40,.07);
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+    }
 
-<div id="page1">
-<div class="card"><div class="title"><span>商品盈亏表</span><input id="p1_name" placeholder="商品名，如：两桶"><span class="req">*必填</span></div>
-<div id="p1_rows"></div></div>
-<div class="card" id="p1_result"></div>
-<div class="card"><input class="note" id="p1_note" placeholder="备注：比如 8月活动价">
-<div class="hint">先填活动价，之后每项填金额自动算点位、填点位自动算金额。结算ROI按原表反推为 1÷净利率，如与你的口径不同告诉我改。</div></div>
-<div class="btns"><div class="btn" onclick="clearPage(1)">一键清空</div><div class="btn primary" onclick="saveRec(1)">保存这次计算</div></div>
-</div>
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      font-family: Inter, "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 8% -10%, rgba(99,102,241,.20), transparent 32rem),
+        radial-gradient(circle at 100% 0%, rgba(14,165,233,.14), transparent 28rem),
+        linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
 
-<div id="page2" class="hidden">
-<div class="card"><div class="title"><span>利润盈亏表</span><input id="p2_name" placeholder="如：多多净水 8月"><span class="req">*必填</span></div>
-<div class="sec">收入</div><div id="p2_inc"></div>
-<div class="sec">支出</div><div id="p2_exp"></div></div>
-<div class="card" id="p2_result"></div>
-<div class="card"><input class="note" id="p2_note" placeholder="备注">
-<div class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额/点位双向计算。</div></div>
-<div class="btns"><div class="btn" onclick="clearPage(2)">一键清空</div><div class="btn primary" onclick="saveRec(2)">保存这次计算</div></div>
-</div>
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: .35;
+      background-image:
+        linear-gradient(rgba(16,24,40,.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(16,24,40,.035) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: linear-gradient(to bottom, black, transparent 42%);
+    }
 
-<div class="card" style="margin-top:10px"><div class="title">历史记录</div><div class="hist" id="hist"></div></div>
-</div>
-<script>
-const F1=[["price","活动价"],["cost","产品成本"],["logistics","物流成本"],["insurance","运费险"],["platform","平台扣点"],["tax","税务"],["labor","人工"],["aftersale","售后"],["commission","佣金"],["paid","付费"],["refund","退货率"]];
-const INC=[["settle","结算金额"],["refundpart","部分退款(官补)"]];
-const EXP=[["goods","进货成本"],["express","快递"],["platform","平台扣点"],["insurance","运费险"],["smallpay","小额打款"],["diff","补差"],["deduct1","扣款1 缺货/超时"],["deduct2","扣款2 品退运费"],["commission","佣金"],["promo","商品推广"],["staff","人员/公司/税"],["renew","复新"]];
-const v=id=>parseFloat(document.getElementById(id).value)||0;
-const fmt=(n,d=2)=>n.toLocaleString("zh-CN",{minimumFractionDigits:d,maximumFractionDigits:d});
-function rows(el,fields,prefix){document.getElementById(el).innerHTML=fields.map(([k,l])=>
-`<div class="row"><div class="lab">${l}</div><input inputmode="decimal" id="${prefix}_${k}" placeholder="金额" oninput="onAmt('${prefix}','${k}')"><input class="pctin" inputmode="decimal" id="${prefix}_${k}_pct" placeholder="点位" oninput="onPct('${prefix}','${k}')"><span class="unit">%</span></div>`).join("")}
-rows("p1_rows",F1,"p1");rows("p2_inc",INC,"p2");rows("p2_exp",EXP,"p2");
-function base(p){return p==="p1"?v("p1_price"):v("p2_settle")+v("p2_refundpart")}
-function onAmt(p,k){const b=base(p),a=v(p+"_"+k);const pe=document.getElementById(p+"_"+k+"_pct");
- if(k==="refund"&&p==="p1"){pe.value=document.getElementById(p+"_"+k).value;calc();return}
- pe.value=b?fmt(a/b*100):"";calc()}
-function onPct(p,k){const b=base(p),pc=v(p+"_"+k+"_pct");
- if(k==="refund"&&p==="p1"){document.getElementById(p+"_"+k).value=pc||"";calc();return}
- if(b)document.getElementById(p+"_"+k).value=fmt(b*pc/100);calc()}
-function refreshPct(p,fields){const b=base(p);fields.forEach(([k])=>{if(document.activeElement.id!==p+"_"+k+"_pct")
- document.getElementById(p+"_"+k+"_pct").value=b?fmt(v(p+"_"+k)/b*100):""})}
-function calc(){refreshPct("p1",F1);refreshPct("p2",[...INC,...EXP]);
- const price=v("p1_price"),cost=v("p1_cost");
- const baseOp=["logistics","insurance","platform","tax","labor","aftersale"].reduce((s,k)=>s+v("p1_"+k),0);
- const total=cost+baseOp,comm=v("p1_commission"),paid=v("p1_paid"),refund=v("p1_refund")/100;
- const net=price-total-comm-paid, netRate=price?net/price*(1-refund)*100:0;
- document.getElementById("p1_result").innerHTML=
- `<div class="sum"><span>基础运营成本</span><b>${fmt(baseOp)} · ${price?fmt(baseOp/price*100):"0.00"}%</b></div>
- <div class="sum"><span>总成本</span><b>${fmt(total)} · ${price?fmt(total/price*100,0):0}%</b></div>
- <div class="sum"><span>毛利率</span><span class="big">${price?fmt((price-cost)/price*100):"0.00"}%</span></div>
- <div class="sum"><span>净利</span><b>${fmt(net)}</b></div>
- <div class="sum"><span>净利率</span><span class="big ${netRate<0?"neg":""}">${fmt(netRate)}%</span></div>
- <div class="sum"><span>结算 ROI</span><b>${netRate?fmt(100/netRate):"—"}</b></div>`;
- const inc=base("p2"),exp=EXP.reduce((s,[k])=>s+v("p2_"+k),0);
- const baseOp2=exp-v("p2_goods")-v("p2_promo");
- const subsidy=parseFloat(document.getElementById("p2_subsidy")?.value)||window._subsidy||0;
- const before=inc-exp,after=before+subsidy;
- document.getElementById("p2_result").innerHTML=
- `<div class="row"><div class="lab">收入合计</div><input disabled value="${fmt(inc,0)}"><span class="unit"></span></div>
- <div class="row"><div class="lab">支出合计</div><input disabled value="${fmt(exp,0)}"><input class="pctin" disabled value="${inc?fmt(exp/inc*100):""}"><span class="unit">%</span></div>
- <div class="row"><div class="lab">预计补贴(结算)</div><input inputmode="decimal" id="p2_subsidy" placeholder="金额" value="${subsidy||""}" oninput="window._subsidy=parseFloat(this.value)||0;calc()"><input class="pctin" disabled value="${inc?fmt(subsidy/inc*100):""}"><span class="unit">%</span></div>
- <div class="row"><div class="lab">退货率</div><input inputmode="decimal" id="p2_refundrate" placeholder="%" value="${window._rr||""}" oninput="window._rr=this.value"><span class="unit">%</span></div>
- <div class="sum"><span>基础运营成本</span><b>${inc?fmt(baseOp2/inc*100):"0.00"}%</b></div>
- <div class="sum"><span>补前利润额</span><span class="big ${before<0?"neg":""}">${fmt(before)} · ${inc?fmt(before/inc*100):"0.00"}%</span></div>
- <div class="sum"><span>补后利润额</span><span class="big ${after<0?"neg":""}">${fmt(after)} · ${inc?fmt(after/inc*100):"0.00"}%</span></div>`;
-}
-function show(n){[1,2].forEach(i=>{document.getElementById("page"+i).classList.toggle("hidden",i!==n);
- document.getElementById("tab"+i).classList.toggle("on",i===n)});calc()}
-function clearPage(n){document.querySelectorAll("#page"+n+" input").forEach(i=>i.value="");
- if(n===2){window._subsidy=0;window._rr=""}calc()}
-function snapshot(n){const o={page:n,name:document.getElementById("p"+n+"_name").value.trim(),
- note:document.getElementById("p"+n+"_note").value,time:new Date().toLocaleString("zh-CN"),data:{},result:document.getElementById("p"+n+"_result").innerText};
- document.querySelectorAll("#page"+n+" input[id]").forEach(i=>o.data[i.id]=i.value);
- o.data._subsidy=window._subsidy||0;o.data._rr=window._rr||"";return o}
-function saveRec(n){const name=document.getElementById("p"+n+"_name").value.trim();
- if(!name){alert("先填名称，必填");document.getElementById("p"+n+"_name").focus();return}
- const list=JSON.parse(localStorage.getItem("profitCalc")||"[]");list.unshift(snapshot(n));
- localStorage.setItem("profitCalc",JSON.stringify(list));renderHist();alert("已保存")}
-function renderHist(){const list=JSON.parse(localStorage.getItem("profitCalc")||"[]");
- document.getElementById("hist").innerHTML=list.length?list.map((r,i)=>
- `<div onclick="loadRec(${i})"><b>${r.name}</b> <small>${r.page===1?"商品盈亏":"利润盈亏"} · ${r.time}${r.note?" · "+r.note:""}</small><span class="del" onclick="event.stopPropagation();delRec(${i})">删除</span></div>`).join("")
- :"<div><small>暂无记录，保存后在这里调出</small></div>"}
-function loadRec(i){const r=JSON.parse(localStorage.getItem("profitCalc")||"[]")[i];if(!r)return;show(r.page);
- Object.entries(r.data).forEach(([id,val])=>{const e=document.getElementById(id);if(e)e.value=val});
- window._subsidy=r.data._subsidy||0;window._rr=r.data._rr||"";calc();window.scrollTo(0,0)}
-function delRec(i){const list=JSON.parse(localStorage.getItem("profitCalc")||"[]");list.splice(i,1);
- localStorage.setItem("profitCalc",JSON.stringify(list));renderHist()}
-calc();renderHist();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
-</script></body></html>
+    .shell {
+      width: min(760px, 100%);
+      margin: 0 auto;
+      padding: 34px 18px 56px;
+      position: relative;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #6366f1, #06b6d4);
+      box-shadow: 0 0 0 5px rgba(99,102,241,.12);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 5vw, 42px);
+      line-height: 1.08;
+      letter-spacing: -.045em;
+      font-weight: 900;
+    }
+
+    .subtitle {
+      margin: 12px 0 0;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .hero-badge {
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      width: 64px;
+      height: 64px;
+      border: 1px solid rgba(255,255,255,.8);
+      border-radius: 22px;
+      background: linear-gradient(145deg, rgba(255,255,255,.95), rgba(238,242,255,.82));
+      box-shadow: var(--shadow-sm);
+      font-size: 28px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      padding: 6px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(228,233,242,.9);
+      border-radius: 20px;
+      background: rgba(255,255,255,.72);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(18px);
+    }
+
+    .tab {
+      position: relative;
+      padding: 13px 12px;
+      border-radius: 15px;
+      color: var(--muted);
+      font-size: 15px;
+      font-weight: 800;
+      text-align: center;
+      cursor: pointer;
+      transition: color .2s ease, background .2s ease, box-shadow .2s ease, transform .2s ease;
+      user-select: none;
+    }
+
+    .tab:hover { color: var(--ink); }
+    .tab:active { transform: scale(.985); }
+    .tab.on {
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #6366f1 58%, #0ea5e9);
+      box-shadow: 0 10px 24px rgba(79,70,229,.28);
+    }
+
+    .card {
+      margin-bottom: 14px;
+      padding: 20px;
+      border: 1px solid rgba(228,233,242,.95);
+      border-radius: var(--radius-xl);
+      background: var(--surface);
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(18px);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 17px;
+      line-height: 1.3;
+      font-weight: 900;
+      letter-spacing: -.02em;
+    }
+
+    .title-icon {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      flex: 0 0 auto;
+      border-radius: 12px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-size: 16px;
+    }
+
+    .required {
+      flex: 0 0 auto;
+      padding: 5px 9px;
+      border: 1px solid #fecdca;
+      border-radius: 999px;
+      color: var(--bad);
+      background: var(--bad-soft);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .name-field {
+      width: 100%;
+      margin-top: 12px;
+      padding: 13px 14px;
+      border: 1.5px solid #fda29b;
+      border-radius: 15px;
+      outline: none;
+      color: var(--ink);
+      background: #fff8f7;
+      font: inherit;
+      font-size: 15px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+    }
+
+    .name-field::placeholder { color: #b42318; opacity: .58; }
+    .name-field:focus {
+      border-color: var(--bad);
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(217,45,32,.09);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 18px 0 8px;
+      color: var(--primary-deep);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+
+    .section-label::after {
+      content: "";
+      height: 1px;
+      flex: 1;
+      background: linear-gradient(90deg, #e0e7ff, transparent);
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: minmax(92px, 1.15fr) minmax(104px, 1fr) 92px 18px;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 0;
+      border-bottom: 1px solid #edf1f7;
+    }
+
+    .field-row:last-child { border-bottom: 0; }
+    .field-label {
+      min-width: 0;
+      color: #475467;
+      font-size: 14px;
+      font-weight: 650;
+      line-height: 1.35;
+    }
+
+    .input-wrap { position: relative; min-width: 0; }
+    .input-wrap input {
+      width: 100%;
+      min-width: 0;
+      padding: 11px 12px;
+      border: 1px solid #dfe5ef;
+      border-radius: 13px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfcfe;
+      font: inherit;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+      transition: border-color .18s, box-shadow .18s, background .18s;
+    }
+
+    .input-wrap input::placeholder { color: #b8c0cc; }
+    .input-wrap input:focus {
+      border-color: #818cf8;
+      background: #fff;
+      box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+    }
+
+    .pct-input {
+      color: var(--primary) !important;
+      font-weight: 800;
+      background: #f7f8ff !important;
+    }
+
+    .unit {
+      color: var(--faint);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .result-card {
+      position: relative;
+      overflow: hidden;
+      color: #fff;
+      border: 0;
+      background:
+        radial-gradient(circle at 92% 0%, rgba(14,165,233,.38), transparent 34%),
+        linear-gradient(135deg, #111827 0%, #1e1b4b 58%, #312e81 100%);
+      box-shadow: 0 20px 48px rgba(30,27,75,.24);
+    }
+
+    .result-card::before {
+      content: "";
+      position: absolute;
+      width: 190px;
+      height: 190px;
+      right: -70px;
+      bottom: -100px;
+      border: 28px solid rgba(255,255,255,.06);
+      border-radius: 50%;
+    }
+
+    .result-card .card-title { color: #fff; }
+    .result-card .title-icon { color: #c7d2fe; background: rgba(255,255,255,.11); }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      position: relative;
+    }
+
+    .metric {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 17px;
+      background: rgba(255,255,255,.075);
+      backdrop-filter: blur(10px);
+    }
+
+    .metric.wide { grid-column: 1 / -1; }
+    .metric-label {
+      margin-bottom: 7px;
+      color: rgba(255,255,255,.66);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric-value {
+      overflow-wrap: anywhere;
+      color: #fff;
+      font-size: clamp(18px, 4.5vw, 23px);
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -.025em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-sub {
+      margin-top: 5px;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .metric.good .metric-value { color: #6ee7b7; }
+    .metric.bad .metric-value { color: #fda29b; }
+    .metric.hero-metric {
+      background: linear-gradient(135deg, rgba(99,102,241,.38), rgba(14,165,233,.18));
+      border-color: rgba(199,210,254,.22);
+    }
+
+    .result-rows {
+      position: relative;
+      margin-top: 10px;
+    }
+
+    .result-line {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+      padding: 12px 2px;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+      font-size: 14px;
+    }
+
+    .result-line:last-child { border-bottom: 0; }
+    .result-line span:first-child { color: rgba(255,255,255,.68); }
+    .result-line strong {
+      color: #fff;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    .result-input-row {
+      display: grid;
+      grid-template-columns: minmax(100px, 1.1fr) minmax(104px, 1fr) 92px 18px;
+      gap: 9px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,.09);
+    }
+
+    .result-input-row label {
+      color: rgba(255,255,255,.72);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .result-input-row input {
+      width: 100%;
+      min-width: 0;
+      padding: 10px 11px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 12px;
+      outline: none;
+      color: #fff;
+      background: rgba(255,255,255,.09);
+      font: inherit;
+      font-size: 14px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-input-row input:focus {
+      border-color: rgba(165,180,252,.9);
+      background: rgba(255,255,255,.14);
+      box-shadow: 0 0 0 4px rgba(165,180,252,.12);
+    }
+
+    .result-input-row input:disabled {
+      color: rgba(255,255,255,.72);
+      background: rgba(255,255,255,.055);
+    }
+
+    .note-field {
+      width: 100%;
+      padding: 13px 14px;
+      border: 1px solid #dfe5ef;
+      border-radius: 15px;
+      outline: none;
+      color: var(--ink);
+      background: #fbfcfe;
+      font: inherit;
+      font-size: 14px;
+      transition: border-color .2s, box-shadow .2s;
+    }
+
+    .note-field:focus {
+      border-color: #818cf8;
+      box-shadow: 0 0 0 4px rgba(99,102,241,.12);
+    }
+
+    .hint {
+      margin: 10px 2px 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.75;
+    }
+
+    .hint strong { color: #475467; }
+
+    .actions {
+      display: grid;
+      grid-template-columns: .82fr 1.18fr;
+      gap: 10px;
+      margin: 16px 0 14px;
+    }
+
+    .btn {
+      min-height: 48px;
+      border: 1px solid #dfe5ef;
+      border-radius: 15px;
+      color: #344054;
+      background: rgba(255,255,255,.9);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 850;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16,24,40,.05);
+      transition: transform .18s, box-shadow .18s, background .18s;
+    }
+
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(16,24,40,.09); }
+    .btn:active { transform: translateY(0) scale(.99); }
+    .btn.primary {
+      border-color: transparent;
+      color: #fff;
+      background: linear-gradient(135deg, #4f46e5, #6366f1 55%, #0ea5e9);
+      box-shadow: 0 12px 26px rgba(79,70,229,.28);
+    }
+
+    .history-list { display: grid; gap: 8px; }
+    .history-empty {
+      padding: 22px 14px;
+      border: 1px dashed #d0d5dd;
+      border-radius: 16px;
+      color: var(--faint);
+      background: #fbfcfe;
+      font-size: 13px;
+      text-align: center;
+    }
+
+    .history-item {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px 12px;
+      padding: 14px;
+      border: 1px solid #e7ecf4;
+      border-radius: 16px;
+      background: #fbfcfe;
+      cursor: pointer;
+      transition: border-color .18s, background .18s, transform .18s;
+    }
+
+    .history-item:hover {
+      border-color: #c7d2fe;
+      background: #f8faff;
+      transform: translateY(-1px);
+    }
+
+    .history-main { min-width: 0; }
+    .history-title {
+      overflow: hidden;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 900;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .history-meta {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+    }
+
+    .history-tag {
+      display: inline-flex;
+      align-items: center;
+      margin-right: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      color: var(--primary);
+      background: var(--primary-soft);
+      font-size: 11px;
+      font-weight: 850;
+    }
+
+    .delete-btn {
+      align-self: start;
+      padding: 5px 9px;
+      border: 0;
+      border-radius: 999px;
+      color: var(--bad);
+      background: var(--bad-soft);
+      font: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .footer {
+      margin-top: 18px;
+      color: #98a2b3;
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 640px) {
+      .shell { padding: 24px 12px 42px; }
+      .hero { align-items: flex-start; }
+      .hero-badge { width: 52px; height: 52px; border-radius: 18px; font-size: 23px; }
+      .card { padding: 16px; border-radius: 20px; }
+      .field-row, .result-input-row {
+        grid-template-columns: minmax(82px, 1fr) minmax(92px, 1fr) 76px 14px;
+        gap: 7px;
+      }
+      .field-label { font-size: 13px; }
+      .input-wrap input { padding: 10px 9px; font-size: 14px; }
+      .result-grid { gap: 8px; }
+      .metric { padding: 12px; }
+      .actions { grid-template-columns: 1fr 1.25fr; }
+    }
+
+    @media (max-width: 420px) {
+      .hero-badge { display: none; }
+      .field-row, .result-input-row {
+        grid-template-columns: minmax(76px, .92fr) minmax(82px, 1fr) 68px 12px;
+        gap: 6px;
+      }
+      .field-label { font-size: 12.5px; }
+      .input-wrap input { padding: 9px 8px; }
+      .result-input-row input { padding: 9px 8px; }
+      .metric-value { font-size: 17px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="hero">
+      <div>
+        <div class="eyebrow">E-commerce P&L</div>
+        <h1>电商盈亏计算</h1>
+        <p class="subtitle">金额与点位双向联动，自动汇总成本、净利、净利率与结算 ROI。数据仅保存在当前浏览器。</p>
+      </div>
+      <div class="hero-badge" aria-hidden="true">📈</div>
+    </header>
+
+    <nav class="tabs" role="tablist" aria-label="计算类型">
+      <div class="tab on" id="tab1" role="tab" tabindex="0" onclick="show(1)">商品盈亏</div>
+      <div class="tab" id="tab2" role="tab" tabindex="0" onclick="show(2)">利润盈亏</div>
+    </nav>
+
+    <section id="page1">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="title-icon">🧾</span>商品盈亏表</h2>
+          <span class="required">*必填</span>
+        </div>
+        <input class="name-field" id="p1_name" placeholder="商品名，如：两桶" autocomplete="off">
+        <div id="p1_rows"></div>
+      </div>
+
+      <div class="card result-card" id="p1_result"></div>
+
+      <div class="card">
+        <input class="note-field" id="p1_note" placeholder="备注：比如 8月活动价" autocomplete="off">
+        <p class="hint">先填活动价，之后每项填金额自动算点位、填点位自动算金额。结算 ROI 按原表反推为 <strong>1 ÷ 净利率</strong>，如与你的口径不同可再调整。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" onclick="clearPage(1)">一键清空</button>
+        <button class="btn primary" type="button" onclick="saveRec(1)">保存这次计算</button>
+      </div>
+    </section>
+
+    <section id="page2" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="title-icon">💼</span>利润盈亏表</h2>
+          <span class="required">*必填</span>
+        </div>
+        <input class="name-field" id="p2_name" placeholder="如：多多净水 8月" autocomplete="off">
+        <div class="section-label">收入</div>
+        <div id="p2_inc"></div>
+        <div class="section-label">支出</div>
+        <div id="p2_exp"></div>
+      </div>
+
+      <div class="card result-card" id="p2_result"></div>
+
+      <div class="card">
+        <input class="note-field" id="p2_note" placeholder="备注" autocomplete="off">
+        <p class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额 / 点位双向计算。</p>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="button" onclick="clearPage(2)">一键清空</button>
+        <button class="btn primary" type="button" onclick="saveRec(2)">保存这次计算</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="title-icon">🗂️</span>历史记录</h2>
+      </div>
+      <div class="history-list" id="hist"></div>
+    </section>
+
+    <footer class="footer">
+      本地计算 · 不上传数据 · 建议定期复制重要结果存档
+    </footer>
+  </main>
+
+  <script>
+    const F1 = [
+      ["price", "活动价"],
+      ["cost", "产品成本"],
+      ["logistics", "物流成本"],
+      ["insurance", "运费险"],
+      ["platform", "平台扣点"],
+      ["tax", "税务"],
+      ["labor", "人工"],
+      ["aftersale", "售后"],
+      ["commission", "佣金"],
+      ["paid", "付费"],
+      ["refund", "退货率"]
+    ];
+
+    const INC = [
+      ["settle", "结算金额"],
+      ["refundpart", "部分退款（官补）"]
+    ];
+
+    const EXP = [
+      ["goods", "进货成本"],
+      ["express", "快递"],
+      ["platform", "平台扣点"],
+      ["insurance", "运费险"],
+      ["smallpay", "小额打款"],
+      ["diff", "补差"],
+      ["deduct1", "扣款1 缺货/超时"],
+      ["deduct2", "扣款2 品退运费"],
+      ["commission", "佣金"],
+      ["promo", "商品推广"],
+      ["staff", "人员/公司/税"],
+      ["renew", "复新"]
+    ];
+
+    const v = id => parseFloat(document.getElementById(id).value) || 0;
+    const fmt = (n, d = 2) => Number(n).toLocaleString("zh-CN", {
+      minimumFractionDigits: d,
+      maximumFractionDigits: d
+    });
+    const signed = n => `${n < 0 ? "-" : ""}${fmt(Math.abs(n))}`;
+    const pctClass = n => n < 0 ? "bad" : "good";
+
+    function rows(el, fields, prefix) {
+      document.getElementById(el).innerHTML = fields.map(([k, l]) => `
+        <div class="field-row">
+          <div class="field-label">${l}</div>
+          <div class="input-wrap">
+            <input inputmode="decimal" id="${prefix}_${k}" placeholder="金额" oninput="onAmt('${prefix}','${k}')">
+          </div>
+          <div class="input-wrap">
+            <input class="pct-input" inputmode="decimal" id="${prefix}_${k}_pct" placeholder="点位" oninput="onPct('${prefix}','${k}')">
+          </div>
+          <span class="unit">%</span>
+        </div>
+      `).join("");
+    }
+
+    rows("p1_rows", F1, "p1");
+    rows("p2_inc", INC, "p2");
+    rows("p2_exp", EXP, "p2");
+
+    function base(p) {
+      return p === "p1" ? v("p1_price") : v("p2_settle") + v("p2_refundpart");
+    }
+
+    function onAmt(p, k) {
+      const b = base(p);
+      const a = v(`${p}_${k}`);
+      const pe = document.getElementById(`${p}_${k}_pct`);
+
+      if (k === "refund" && p === "p1") {
+        pe.value = document.getElementById(`${p}_${k}`).value;
+        calc();
+        return;
+      }
+
+      pe.value = b ? fmt(a / b * 100) : "";
+      calc();
+    }
+
+    function onPct(p, k) {
+      const b = base(p);
+      const pc = v(`${p}_${k}_pct`);
+
+      if (k === "refund" && p === "p1") {
+        document.getElementById(`${p}_${k}`).value = pc || "";
+        calc();
+        return;
+      }
+
+      if (b) document.getElementById(`${p}_${k}`).value = fmt(b * pc / 100);
+      calc();
+    }
+
+    function refreshPct(p, fields) {
+      const b = base(p);
+      fields.forEach(([k]) => {
+        if (document.activeElement.id !== `${p}_${k}_pct`) {
+          document.getElementById(`${p}_${k}_pct`).value = b ? fmt(v(`${p}_${k}`) / b * 100) : "";
+        }
+      });
+    }
+
+    function calc() {
+      refreshPct("p1", F1);
+      refreshPct("p2", [...INC, ...EXP]);
+
+      const price = v("p1_price");
+      const cost = v("p1_cost");
+      const baseOp = ["logistics", "insurance", "platform", "tax", "labor", "aftersale"]
+        .reduce((s, k) => s + v(`p1_${k}`), 0);
+      const total = cost + baseOp;
+      const comm = v("p1_commission");
+      const paid = v("p1_paid");
+      const refund = v("p1_refund") / 100;
+      const net = price - total - comm - paid;
+      const netRate = price ? net / price * (1 - refund) * 100 : 0;
+
+      document.getElementById("p1_result").innerHTML = `
+        <div class="card-head">
+          <h2 class="card-title"><span class="title-icon">📊</span>盈亏结果</h2>
+        </div>
+        <div class="result-grid">
+          <div class="metric">
+            <div class="metric-label">基础运营成本</div>
+            <div class="metric-value">${fmt(baseOp)}</div>
+            <div class="metric-sub">${price ? fmt(baseOp / price * 100) : "0.00"}%</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">总成本</div>
+            <div class="metric-value">${fmt(total)}</div>
+            <div class="metric-sub">${price ? fmt(total / price * 100, 0) : "0"}%</div>
+          </div>
+          <div class="metric">
+            <div class="metric-label">毛利率</div>
+            <div class="metric-value">${price ? fmt((price - cost) / price * 100) : "0.00"}%</div>
+          </div>
+          <div class="metric ${pctClass(netRate)}">
+            <div class="metric-label">净利率</div>
+            <div class="metric-value">${fmt(netRate)}%</div>
+          </div>
+          <div class="metric wide hero-metric ${pctClass(net)}">
+            <div class="metric-label">净利</div>
+            <div class="metric-value">${signed(net)}</div>
+          </div>
+          <div class="metric wide">
+            <div class="metric-label">结算 ROI</div>
+            <div class="metric-value">${netRate ? fmt(100 / netRate) : "—"}</div>
+          </div>
+        </div>
+      `;
+
+      const inc = base("p2");
+      const exp = EXP.reduce((s, [k]) => s + v(`p2_${k}`), 0);
+      const baseOp2 = exp - v("p2_goods") - v("p2_promo");
+      const subsidy = parseFloat(document.getElementById("p2_subsidy")?.value) || window._subsidy || 0;
+      const before = inc - exp;
+      const after = before + subsidy;
+
+      document.getElementById("p2_result").innerHTML = `
+        <div class="card-head">
+          <h2 class="card-title"><span class="title-icon">📊</span>利润结果</h2>
+        </div>
+        <div class="result-rows">
+          <div class="result-input-row">
+            <label for="p2_inc_total">收入合计</label>
+            <div class="input-wrap"><input id="p2_inc_total" disabled value="${fmt(inc, 0)}"></div>
+            <div class="input-wrap"><input class="pct-input" disabled value=""></div>
+            <span class="unit">%</span>
+          </div>
+          <div class="result-input-row">
+            <label for="p2_exp_total">支出合计</label>
+            <div class="input-wrap"><input id="p2_exp_total" disabled value="${fmt(exp, 0)}"></div>
+            <div class="input-wrap"><input class="pct-input" disabled value="${inc ? fmt(exp / inc * 100) : ""}"></div>
+            <span class="unit">%</span>
+          </div>
+          <div class="result-input-row">
+            <label for="p2_subsidy">预计补贴（结算）</label>
+            <div class="input-wrap">
+              <input id="p2_subsidy" inputmode="decimal" placeholder="金额" value="${subsidy || ""}" oninput="window._subsidy=parseFloat(this.value)||0;calc()">
+            </div>
+            <div class="input-wrap"><input class="pct-input" disabled value="${inc ? fmt(subsidy / inc * 100) : ""}"></div>
+            <span class="unit">%</span>
+          </div>
+          <div class="result-input-row">
+            <label for="p2_refundrate">退货率</label>
+            <div class="input-wrap">
+              <input id="p2_refundrate" inputmode="decimal" placeholder="%" value="${window._rr || ""}" oninput="window._rr=this.value">
+            </div>
+            <div class="input-wrap"><input class="pct-input" disabled value=""></div>
+            <span class="unit">%</span>
+          </div>
+        </div>
+        <div class="result-grid" style="margin-top:12px">
+          <div class="metric">
+            <div class="metric-label">基础运营成本</div>
+            <div class="metric-value">${inc ? fmt(baseOp2 / inc * 100) : "0.00"}%</div>
+          </div>
+          <div class="metric ${pctClass(before)}">
+            <div class="metric-label">补前利润额</div>
+            <div class="metric-value">${signed(before)}</div>
+            <div class="metric-sub">${inc ? fmt(before / inc * 100) : "0.00"}%</div>
+          </div>
+          <div class="metric wide hero-metric ${pctClass(after)}">
+            <div class="metric-label">补后利润额</div>
+            <div class="metric-value">${signed(after)}</div>
+            <div class="metric-sub">${inc ? fmt(after / inc * 100) : "0.00"}%</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function show(n) {
+      [1, 2].forEach(i => {
+        document.getElementById(`page${i}`).classList.toggle("hidden", i !== n);
+        document.getElementById(`tab${i}`).classList.toggle("on", i === n);
+      });
+      calc();
+    }
+
+    function clearPage(n) {
+      document.querySelectorAll(`#page${n} input`).forEach(i => i.value = "");
+      if (n === 2) {
+        window._subsidy = 0;
+        window._rr = "";
+      }
+      calc();
+    }
+
+    function snapshot(n) {
+      const o = {
+        page: n,
+        name: document.getElementById(`p${n}_name`).value.trim(),
+        note: document.getElementById(`p${n}_note`).value,
+        time: new Date().toLocaleString("zh-CN"),
+        data: {},
+        result: document.getElementById(`p${n}_result`).innerText
+      };
+      document.querySelectorAll(`#page${n} input[id]`).forEach(i => o.data[i.id] = i.value);
+      o.data._subsidy = window._subsidy || 0;
+      o.data._rr = window._rr || "";
+      return o;
+    }
+
+    function saveRec(n) {
+      const name = document.getElementById(`p${n}_name`).value.trim();
+      if (!name) {
+        alert("先填名称，必填");
+        document.getElementById(`p${n}_name`).focus();
+        return;
+      }
+      const list = JSON.parse(localStorage.getItem("profitCalc") || "[]");
+      list.unshift(snapshot(n));
+      localStorage.setItem("profitCalc", JSON.stringify(list));
+      renderHist();
+      alert("已保存");
+    }
+
+    function renderHist() {
+      const list = JSON.parse(localStorage.getItem("profitCalc") || "[]");
+      document.getElementById("hist").innerHTML = list.length ? list.map((r, i) => `
+        <div class="history-item" onclick="loadRec(${i})">
+          <div class="history-main">
+            <div class="history-title">${escapeHtml(r.name)}</div>
+            <div class="history-meta">
+              <span class="history-tag">${r.page === 1 ? "商品盈亏" : "利润盈亏"}</span>${escapeHtml(r.time)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}
+            </div>
+          </div>
+          <button class="delete-btn" type="button" onclick="event.stopPropagation();delRec(${i})">删除</button>
+        </div>
+      `).join("") : `<div class="history-empty">暂无记录，保存后可在这里一键调出</div>`;
+    }
+
+    function loadRec(i) {
+      const r = JSON.parse(localStorage.getItem("profitCalc") || "[]")[i];
+      if (!r) return;
+      show(r.page);
+      Object.entries(r.data).forEach(([id, val]) => {
+        const e = document.getElementById(id);
+        if (e) e.value = val;
+      });
+      window._subsidy = r.data._subsidy || 0;
+      window._rr = r.data._rr || "";
+      calc();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function delRec(i) {
+      const list = JSON.parse(localStorage.getItem("profitCalc") || "[]");
+      list.splice(i, 1);
+      localStorage.setItem("profitCalc", JSON.stringify(list));
+      renderHist();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          show(tab.id === "tab1" ? 1 : 2);
+        }
+      });
+    });
+
+    calc();
+    renderHist();
+  </script>
+</body>
+</html>
