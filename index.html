@@ -154,6 +154,9 @@
     .tab:hover { color: var(--ink); }
     @media (max-width:420px){.tab{padding:12px 4px;font-size:14px}}
     .tab:active { transform: scale(.985); }
+    .tab:focus-visible { outline: 3px solid rgba(79,70,229,.45); outline-offset: 2px; }
+    input.invalid { border-color:#f04438 !important; background:#fff8f7 !important; box-shadow:0 0 0 3px rgba(217,45,32,.10); }
+    .donut-note{font-size:12px;color:var(--muted);margin-top:10px;line-height:1.5}
     .tab.on {
       color: #fff;
       background: linear-gradient(135deg, #4f46e5, #6366f1 58%, #0ea5e9);
@@ -683,9 +686,9 @@
     </header>
 
     <nav class="tabs" role="tablist" aria-label="计算类型">
-      <div class="tab on" id="tab1" role="tab" tabindex="0" onclick="show(1)">商品盈亏</div>
-      <div class="tab" id="tab2" role="tab" tabindex="0" onclick="show(2)">利润盈亏</div>
-      <div class="tab" id="tab3" role="tab" tabindex="0" onclick="show(3)">反推定价</div>
+      <div class="tab on" id="tab1" role="tab" tabindex="0" aria-selected="true" aria-controls="page1" onclick="show(1)">商品盈亏</div>
+      <div class="tab" id="tab2" role="tab" tabindex="-1" aria-selected="false" aria-controls="page2" onclick="show(2)">利润盈亏</div>
+      <div class="tab" id="tab3" role="tab" tabindex="-1" aria-selected="false" aria-controls="page3" onclick="show(3)">反推定价</div>
     </nav>
 
     <div class="toolbar">
@@ -695,7 +698,7 @@
     </div>
     <section class="card hidden" id="settingsCard"></section>
 
-    <section id="page1">
+    <section id="page1" role="tabpanel" aria-labelledby="tab1">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="title-icon">🧾</span>商品盈亏表</h2>
@@ -720,7 +723,7 @@
       </div>
     </section>
 
-    <section id="page2" class="hidden">
+    <section id="page2" class="hidden" role="tabpanel" aria-labelledby="tab2">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="title-icon">💼</span>利润盈亏表</h2>
@@ -748,7 +751,7 @@
       </div>
     </section>
 
-    <section id="page3" class="hidden">
+    <section id="page3" class="hidden" role="tabpanel" aria-labelledby="tab3">
       <div class="card">
         <div class="card-head">
           <h2 class="card-title"><span class="title-icon">🎯</span>反推定价</h2>
@@ -842,7 +845,8 @@
       ["aftersale", "售后"]
     ];
 
-    const v = id => parseFloat(String(document.getElementById(id).value).replace(/,/g, "")) || 0;
+    const numParse = x => { const n = parseFloat(String(x ?? "").replace(/,/g, "").trim()); return isNaN(n) ? 0 : n; };
+    const v = id => { const e = document.getElementById(id); return e ? numParse(e.value) : 0; };
     const raw2 = n => (Math.round(n * 100) / 100).toFixed(2);
     function lsGet(key, fallback) {
       try { const x = JSON.parse(localStorage.getItem(key) || "null"); return x ?? fallback; }
@@ -894,7 +898,7 @@
       const b = base(p);
       const pctEl = document.getElementById(`${p}_platform_pct`);
       document.getElementById(`${p}_platform`).value =
-        b && pctEl.value !== "" ? raw2(b * (parseFloat(String(pctEl.value).replace(/,/g,"")) || 0) / 100) : "";
+        b && pctEl.value !== "" ? raw2(b * (numParse(pctEl.value)) / 100) : "";
     }
 
     setPlatformDefault("p1");
@@ -917,7 +921,7 @@
       const b = base(p);
       const pctEl = document.getElementById(`${p}_${taxKey[p]}_pct`);
       document.getElementById(`${p}_${taxKey[p]}`).value =
-        b && pctEl.value !== "" ? raw2(b * (parseFloat(String(pctEl.value).replace(/,/g,"")) || 0) / 100) : "";
+        b && pctEl.value !== "" ? raw2(b * (numParse(pctEl.value)) / 100) : "";
     }
 
     setTaxDefault("p1");
@@ -949,7 +953,7 @@
         if (!commPaidFromPct[k]) return;
         const pctEl = document.getElementById(`p1_${k}_pct`);
         document.getElementById(`p1_${k}`).value =
-          b && pctEl.value !== "" ? raw2(b * (parseFloat(String(pctEl.value).replace(/,/g,"")) || 0) / 100) : "0";
+          b && pctEl.value !== "" ? raw2(b * (numParse(pctEl.value)) / 100) : "0";
       });
     }
 
@@ -1020,7 +1024,7 @@
 
 
     const DONUT_COLORS = ["#4f46e5","#0ea5e9","#06b6d4","#8b5cf6","#f59e0b","#f97316","#ec4899","#64748b","#94a3b8","#10b981","#84cc16","#eab308","#14b8a6"];
-    function donutHTML(title, segments, denom, centerLabel, centerValue, centerClass) {
+    function donutHTML(title, segments, denom, centerLabel, centerValue, centerClass, note) {
       const segs = segments.filter(x => x.value > 0);
       const total = segs.reduce((a,x)=>a+x.value,0);
       const R = 62, C = 2*Math.PI*R;
@@ -1044,9 +1048,28 @@
             <text class="donut-center-value ${centerClass||""}" x="80" y="98" text-anchor="middle">${centerValue}</text>
           </svg>
           <div class="donut-legend">${legend}</div>
-        </div>`;
+        </div>${note ? `<div class="donut-note">${note}</div>` : ""}`;
     }
 
+    function p1Segs() {
+      const m = window._p1 || {};
+      return [
+        ["产品成本", m.cost||0], ["物流成本", v("p1_logistics")], ["运费险", v("p1_insurance")],
+        ["平台扣点", v("p1_platform")], ["税务", v("p1_tax")], ["人工", v("p1_labor")],
+        ["售后", v("p1_aftersale")], ["佣金", m.comm||0], ["付费", m.paid||0],
+        ["净利", Math.max(m.net||0,0)]
+      ].map(([label,value],i)=>({label,value,color: label==="净利" ? "#10b981" : DONUT_COLORS[i]}));
+    }
+    function p2Segs() {
+      const segs = EXP.map(([k,label],i)=>({label, value:v(`p2_${k}`), color:DONUT_COLORS[i]}));
+      if ((window._p2?.after||0) > 0) segs.push({label:"补后利润", value:window._p2.after, color:"#10b981"});
+      return segs;
+    }
+    function p3Segs() {
+      const r = reverseCalc();
+      return [{label:"产品成本",value:Math.max(r.cost,0),color:DONUT_COLORS[0]},
+              {label:"毛利",value:Math.max(r.profit,0),color:"#10b981"}];
+    }
     function calc() {
       const ae = document.activeElement;
       const fid = ae && ae.id && (ae.closest("#p2_result")) ? ae.id : null;
@@ -1085,8 +1108,19 @@
       }
     }
 
+    function markInvalid() {
+      document.querySelectorAll("#page1 input[inputmode=decimal], #page2 input[inputmode=decimal], #page3 input[inputmode=decimal]").forEach(e => {
+        if (e.disabled || e.type === "checkbox") return;
+        const raw = String(e.value).replace(/,/g, "").trim();
+        let bad = raw !== "" && (isNaN(parseFloat(raw)) || parseFloat(raw) < 0);
+        if ((e.id === "p1_refund" || e.id === "p1_refund_pct" || e.id === "p3_target_pct") && parseFloat(raw) > 100) bad = true;
+        e.classList.toggle("invalid", !!bad);
+        if (bad) e.setAttribute("aria-invalid", "true"); else e.removeAttribute("aria-invalid");
+      });
+    }
     function calcInner() {
       updateRequiredStates();
+      markInvalid();
       syncPlatform("p1");
       syncPlatform("p2");
       syncTax("p1");
@@ -1102,11 +1136,11 @@
       const total = cost + baseOp;
       const comm = v("p1_commission");
       const paid = v("p1_paid");
-      const refund = v("p1_refund") / 100;
+      const refund = Math.min(Math.max(v("p1_refund"), 0), 100) / 100; // 退货率超100%按100%算，避免净利率符号翻转
       const net = price - total - comm - paid;
       const netRate = price ? net / price * (1 - refund) * 100 : 0;
       window._p1 = {price,cost,baseOp,total,comm,paid,refund:refund*100,net,netRate};
-      const thr = parseFloat(SET.threshold)||0;
+      const thr = numParse(SET.threshold);
       const warn1 = price && netRate < thr;
 
       document.getElementById("p1_result").innerHTML = `
@@ -1145,20 +1179,16 @@
       `;
 
 
-      const p1Segs = [
-        ["产品成本", cost], ["物流成本", v("p1_logistics")], ["运费险", v("p1_insurance")],
-        ["平台扣点", v("p1_platform")], ["税务", v("p1_tax")], ["人工", v("p1_labor")],
-        ["售后", v("p1_aftersale")], ["佣金", comm], ["付费", paid],
-        ["净利", Math.max(net,0)]
-      ].map(([label,value],i)=>({label,value,color: label==="净利" ? "#10b981" : DONUT_COLORS[i]}));
       document.getElementById("p1_donut").innerHTML =
-        donutHTML("成本构成", p1Segs, price, "净利率", fmt(netRate)+"%", pctClass(netRate));
+        donutHTML("成本构成", p1Segs(), price, "净利率", fmt(netRate)+"%", pctClass(netRate),
+          net < 0 ? `亏损 ${fmt(-net)} 未计入环形图，图例占比为各项占活动价比例，合计可超过 100%。`
+          : (!price ? "未填活动价，图例占比按构成总额计算。" : ""));
 
       renderReversePage();
       const inc = base("p2");
       const exp = EXP.reduce((s, [k]) => s + v(`p2_${k}`), 0);
       const baseOp2 = exp - v("p2_goods") - v("p2_promo");
-      const subsidy = parseFloat(document.getElementById("p2_subsidy")?.value) || window._subsidy || 0;
+      const subsidy = window._subsidyRaw !== undefined && window._subsidyRaw !== "" ? numParse(window._subsidyRaw) : (window._subsidy || 0);
       const before = inc - exp;
       const after = before + subsidy;
       window._p2 = {inc,exp,before,after,subsidy,rate: inc?after/inc*100:0};
@@ -1185,7 +1215,7 @@
           <div class="result-input-row">
             <label for="p2_subsidy">预计补贴（结算）</label>
             <div class="input-wrap">
-              <input id="p2_subsidy" inputmode="decimal" placeholder="金额" value="${subsidy || ""}" oninput="window._subsidy=parseFloat(this.value)||0;calc()">
+              <input id="p2_subsidy" inputmode="decimal" placeholder="金额" value="${escapeHtml(window._subsidyRaw ?? (subsidy ? String(subsidy) : ""))}" oninput="window._subsidyRaw=this.value;window._subsidy=numParse(this.value);calc()">
             </div>
             <div class="input-wrap"><input class="pct-input" disabled value="${inc ? fmt(subsidy / inc * 100) : ""}"></div>
             <span class="unit">%</span>
@@ -1217,16 +1247,19 @@
         </div>
       `;
 
-      const p2Segs = EXP.map(([k,label],i)=>({label, value:v(`p2_${k}`), color:DONUT_COLORS[i]}));
-      if (after > 0) p2Segs.push({label:"补后利润", value:after, color:"#10b981"});
       document.getElementById("p2_donut").innerHTML =
-        donutHTML("支出构成", p2Segs, inc, "补后利润率", (inc?fmt(after/inc*100):"0.00")+"%", pctClass(after));
+        donutHTML("支出构成", p2Segs(), inc, "补后利润率", (inc?fmt(after/inc*100):"0.00")+"%", pctClass(after),
+          after < 0 ? `补后亏损 ${fmt(-after)} 未计入环形图，图例占比为各项占收入合计比例，合计可超过 100%。`
+          : (!inc ? "未填收入，图例占比按支出总额计算。" : ""));
     }
 
     function show(n) { curPage=n;
       [1, 2, 3].forEach(i => {
         document.getElementById(`page${i}`).classList.toggle("hidden", i !== n);
-        document.getElementById(`tab${i}`).classList.toggle("on", i === n);
+        const tb=document.getElementById(`tab${i}`);
+        tb.classList.toggle("on", i === n);
+        tb.setAttribute("aria-selected", i === n ? "true" : "false");
+        tb.tabIndex = i === n ? 0 : -1;
       });
       calc();
     }
@@ -1240,6 +1273,7 @@
       if (n === 1) { setRefundDefault(); setCommPaidDefault(); }
       if (n === 2) {
         window._subsidy = 0;
+        window._subsidyRaw = "";
         window._rr = "";
       }
       calc();
@@ -1259,6 +1293,7 @@
       o.data._taxFromPct = taxFromPct[`p${n}`];
       if (n === 1) o.data._commPaidFromPct = { ...commPaidFromPct };
       o.data._subsidy = window._subsidy || 0;
+      o.data._subsidyRaw = window._subsidyRaw ?? "";
       o.data._rr = window._rr || "";
       return o;
     }
@@ -1298,7 +1333,7 @@
           <div class="history-main">
             <div class="history-title">${escapeHtml(r.name)}</div>
             <div class="history-meta">
-              <span class="history-tag">${r.page === 1 ? "商品盈亏" : "利润盈亏"}</span>${escapeHtml(r.time)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}
+              <span class="history-tag">${r.page === 1 ? "商品盈亏" : r.page === 3 ? "反推定价" : "利润盈亏"}</span>${escapeHtml(r.time)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}
             </div>
           </div>
           <button class="delete-btn" type="button" onclick="event.stopPropagation();delRec(${i})">删除</button>
@@ -1308,7 +1343,8 @@
 
     function loadRec(i) {
       const r = getList()[i];
-      if (!r) return;
+      if (!r || ![1,2,3].includes(r.page)) return;
+      r.data = (r.data && typeof r.data === "object") ? r.data : {};
       show(r.page);
       clearPage(r.page);
       // 旧记录兼容：人员/公司/税 -> 人工，复新 -> 售后
@@ -1322,7 +1358,9 @@
         const e = document.getElementById(id);
         if (e) e.value = val;
       });
-      window._subsidy = r.data._subsidy || 0;
+      window._subsidy = numParse(r.data._subsidy);
+      window._subsidyRaw = r.data._subsidyRaw !== undefined ? String(r.data._subsidyRaw)
+        : (r.data.p2_subsidy !== undefined ? String(r.data.p2_subsidy) : (window._subsidy ? String(window._subsidy) : ""));
       window._rr = r.data._rr || "";
       if (r.page === 1) {
         const refundEl = document.getElementById("p1_refund");
@@ -1330,6 +1368,7 @@
         if (refundEl.value !== "") refundPctEl.value = refundEl.value;
         else if (refundPctEl.value !== "") refundEl.value = refundPctEl.value;
       }
+      if (r.page === 3) { calc(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
       // 恢复记录时判断平台扣点以点位还是金额为准，避免 calc 覆盖保存的金额
       const lp = `p${r.page}`;
       const lAmt = v(`${lp}_platform`), lPct = v(`${lp}_platform_pct`), lBase = base(lp);
@@ -1369,7 +1408,12 @@
 
     document.querySelectorAll(".tab").forEach(tab => {
       tab.addEventListener("keydown", e => {
-        if (e.key === "Enter" || e.key === " ") {
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const cur = tab.id === "tab1" ? 1 : tab.id === "tab2" ? 2 : 3;
+          const nxt = e.key === "ArrowRight" ? cur % 3 + 1 : (cur + 1) % 3 + 1;
+          show(nxt); document.getElementById(`tab${nxt}`).focus();
+        } else if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           show(tab.id === "tab1" ? 1 : tab.id === "tab2" ? 2 : 3);
         }
@@ -1383,7 +1427,7 @@
     function reverseCalc(){
       const cost=v("p3_cost"), price=v("p3_price");
       const targetRaw=document.getElementById("p3_target_pct").value;
-      const target=parseFloat(targetRaw);
+      const target=numParse(targetRaw);
       const hasTarget=targetRaw.trim()!==""&&!isNaN(target);
       const tp=(cost>0&&hasTarget&&target<100)?cost/(1-target/100):0;
       const profit=tp?tp-cost:0;
@@ -1410,8 +1454,8 @@
     }
     function applyTargetPrice(){
       const r=reverseCalc();
-      const price=r.tp||r.price;
-      if(!price){alert("先填产品成本和目标毛利率，算出活动价再带回");return;}
+      const price=r.tp;
+      if(!price){alert(r.hasTarget?"目标毛利率需小于 100%，且产品成本需大于 0":"先填产品成本和目标毛利率，算出反推活动价再带回（正算活动价不会带回）");return;}
       document.getElementById("p1_price").value=raw2(price);
       if(document.getElementById("p3_name").value.trim()&&!document.getElementById("p1_name").value.trim())
         document.getElementById("p1_name").value=document.getElementById("p3_name").value.trim();
@@ -1443,18 +1487,18 @@
     }
 
     function recMetrics(r){
-      const d=r.data, num=id=>parseFloat(d[id])||0;
+      const d=(r.data&&typeof r.data==="object")?r.data:{}, num=id=>numParse(d[id]);
       if(r.page===1){
         const price=num("p1_price"),cost=num("p1_cost");
         const baseOp=["logistics","insurance","platform","tax","labor","aftersale"].reduce((s,k)=>s+num("p1_"+k),0);
         const net=price-cost-baseOp-num("p1_commission")-num("p1_paid");
-        return {rate:price?net/price*(1-num("p1_refund")/100)*100:0,net,base:price,
+        return {rate:price?net/price*(1-Math.min(Math.max(num("p1_refund"),0),100)/100)*100:0,net,base:price,
           parts:[["产品成本",cost],["基础运营",baseOp],["佣金",num("p1_commission")],["付费",num("p1_paid")]]};
       }
       const inc=num("p2_settle")+num("p2_refundpart");
-      const oldVal=k=>num("p2_"+k)||(k==="labor"?num("p2_staff"):k==="aftersale"?num("p2_renew"):0);
+      const oldVal=k=>(d["p2_"+k]!==undefined&&d["p2_"+k]!=="")?num("p2_"+k):(k==="labor"?num("p2_staff"):k==="aftersale"?num("p2_renew"):0);
       const exp=EXP.reduce((s,[k])=>s+oldVal(k),0);
-      const after=inc-exp+(parseFloat(d._subsidy)||0);
+      const after=inc-exp+numParse(d._subsidyRaw!==undefined&&d._subsidyRaw!==""?d._subsidyRaw:d._subsidy);
       return {rate:inc?after/inc*100:0,net:after,base:inc,
         parts:EXP.map(([k,l])=>[l,oldVal(k)]).filter(x=>x[1]>0)};
     }
@@ -1492,7 +1536,8 @@
     }
     function shotData(){
       if(curPage===3){const r=reverseCalc();return{name:document.getElementById("p3_name").value||"反推定价",rate:r.hasTarget?r.target:(isNaN(r.fwdRate)?0:r.fwdRate),rateLabel:r.hasTarget?"目标毛利率":"毛利率",
-        lines:[["产品成本",fmt(r.cost)],["保本价",r.be?fmt(r.be):"—"],["反推活动价",r.tp?fmt(r.tp):"—"],["毛利金额",r.tp?signed(r.profit):"—"],["活动价正算毛利率",isNaN(r.fwdRate)?"—":fmt(r.fwdRate)+"%"]],donut:""};}
+        lines:[["产品成本",fmt(r.cost)],["保本价",r.be?fmt(r.be):"—"],["反推活动价",r.tp?fmt(r.tp):"—"],["毛利金额",r.tp?signed(r.profit):"—"],["活动价正算毛利率",isNaN(r.fwdRate)?"—":fmt(r.fwdRate)+"%"]],
+        donut:donutHTML("成本与毛利",p3Segs(),r.tp,"毛利率",(r.hasTarget?fmt(r.target):"—")+"%","good",r.tp?"":"未算出反推活动价，图例占比按构成总额计算。")};}
       if(curPage===1){const m=window._p1;return{name:document.getElementById("p1_name").value||"商品盈亏",rate:m.netRate,rateLabel:"净利率",
         lines:[["活动价",fmt(m.price)],["产品成本",fmt(m.cost)],["基础运营成本",fmt(m.baseOp)],["总成本",fmt(m.total)],["佣金",fmt(m.comm)],["付费",fmt(m.paid)],["退货率",fmt(m.refund)+"%"],["净利",signed(m.net)]],donut:document.getElementById("p1_donut").innerHTML};}
       const m=window._p2;return{name:document.getElementById("p2_name").value||"利润盈亏",rate:m.rate,rateLabel:"补后利润率",
@@ -1524,15 +1569,14 @@
       x.fillStyle=d.rate<0?"#d92d20":"#4f46e5";x.font="bold 96px sans-serif";x.fillText(fmt(d.rate)+"%",375,240);
       x.fillStyle="#667085";x.font="28px sans-serif";x.fillText(d.rateLabel,375,290);
       // donut from legend segments of current page
-      const segs=curPage===3?[["产品成本",reverseCalc().cost],["毛利",Math.max(reverseCalc().profit,0)]]
-        :curPage===1?[["产品成本",window._p1.cost],["基础运营",window._p1.baseOp],["佣金",window._p1.comm],["付费",window._p1.paid],["净利",Math.max(window._p1.net,0)]]
-        :EXP.map(([k,l])=>[l,v("p2_"+k)]);
-      const tot=segs.reduce((s,a)=>s+Math.max(a[1],0),0);let ang=-Math.PI/2;
-      segs.forEach(([l,val],i)=>{if(val<=0||!tot)return;const sw=val/tot*Math.PI*2;
-        x.strokeStyle=DONUT_COLORS[i%DONUT_COLORS.length];x.lineWidth=52;x.beginPath();x.arc(375,500,130,ang,ang+sw);x.stroke();ang+=sw;});
+      const segs=(curPage===3?p3Segs():curPage===1?p1Segs():p2Segs()).filter(a=>a.value>0);
+      const tot=segs.reduce((s,a)=>s+a.value,0);let ang=-Math.PI/2;
+      if(!tot){x.strokeStyle="#e4e9f2";x.lineWidth=52;x.beginPath();x.arc(375,500,130,0,Math.PI*2);x.stroke();}
+      segs.forEach(a=>{const sw=a.value/tot*Math.PI*2;
+        x.strokeStyle=a.color;x.lineWidth=52;x.beginPath();x.arc(375,500,130,ang,ang+sw);x.stroke();ang+=sw;});
       x.textAlign="left";x.font="27px sans-serif";let y=730;
       d.lines.forEach(([l,val])=>{x.fillStyle="#667085";x.fillText(l,90,y);x.fillStyle="#101828";x.textAlign="right";x.fillText(val,660,y);x.textAlign="left";y+=46;});
-      const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download=(d.name||"盈亏")+".png";a.click();
+      const a=document.createElement("a");a.href=cv.toDataURL("image/png");a.download=(String(d.name||"盈亏").replace(/[\\/:*?"<>|\u0000-\u001f]/g,"_").replace(/^[. ]+|[. ]+$/g,"")||"盈亏")+".png";a.click();
     }
 
     calc();
