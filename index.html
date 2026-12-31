@@ -1965,7 +1965,7 @@
         lines:[["产品成本",fmt(r.cost)],["保本价",r.be?fmt(r.be):"—"],["反推活动价",r.tp?fmt(r.tp):"—"],["毛利金额",r.tp?signed(r.profit):"—"],["活动价正算毛利率",isNaN(r.fwdRate)?"—":fmt(r.fwdRate)+"%"]],
         donut:donutHTML("成本与毛利",p3Segs(),r.tp,"毛利率",(r.hasTarget?fmt(r.target):"—")+"%","good",r.tp?"":"未算出反推活动价，图例占比按构成总额计算。")};}
       if(curPage===1){const m=window._p1;return{name:document.getElementById("p1_name").value||"商品盈亏",rate:m.netRate,rateLabel:"净利率",
-        lines:[["活动价",fmt(m.price)],["产品成本",fmt(m.cost)],["基础运营成本",fmt(m.baseOp)],["总成本",fmt(m.total)],["佣金",fmt(m.comm)],["付费",fmt(m.paid)],["退货率",fmt(m.refund)+"%"],["净利",signed(m.net)]],donut:document.getElementById("p1_donut").innerHTML};}
+        lines:[["活动价",fmt(m.price)],["产品成本",fmt(m.cost)],["基础运营成本",fmt(m.baseOp)],["总成本",fmt(m.total)],["佣金",fmt(m.comm)],["付费",fmt(m.paid)],["退货率",fmt(m.refund)+"%"],["净利",signed(m.net)],["结算 ROI",m.netRate?fmt(100/m.netRate):"—"]],donut:document.getElementById("p1_donut").innerHTML};}
       const m=window._p2;return{name:document.getElementById("p2_name").value||"利润盈亏",rate:m.rate,rateLabel:"补后利润率",
         lines:[["收入合计",fmt(m.inc,0)],["支出合计",fmt(m.exp,0)],["预计补贴",fmt(m.subsidy)],["补前利润",signed(m.before)],["补后利润",signed(m.after)]],donut:document.getElementById("p2_donut").innerHTML};
     }
