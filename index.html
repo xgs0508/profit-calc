@@ -731,14 +731,26 @@
     #page1, #page2, #page3 { display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px; }
     .col { display: contents; }
     .col > * { margin-bottom: 0; min-width: 0; }
-    #page1 .col-main > :nth-child(1), #page2 .col-main > :nth-child(1), #page3 .col-main > :nth-child(1) { order: 1; }
-    #page1 .col-side > :nth-child(1), #page2 .col-side > :nth-child(1), #page3 .col-side > :nth-child(1) { order: 2; }
-    #page1 .col-side > :nth-child(2), #page2 .col-side > :nth-child(2) { order: 3; }
-    #page1 .col-side > :nth-child(3), #page2 .col-side > :nth-child(3) { order: 4; }
-    #page1 .col-main > :nth-child(2), #page2 .col-main > :nth-child(2) { order: 5; }
-    #page1 .col-main > :nth-child(3), #page2 .col-main > :nth-child(3) { order: 6; }
-    #page3 .col-main > :nth-child(2) { order: 3; }
-    #page3 .col-main > :nth-child(3) { order: 4; }
+    /* 手机/平板单列原顺序（桌面两列靠容器归属平衡高度，见各页 col 分配） */
+    /* 商品：输入→结果→环形图→敏感性→备注→按钮（环形图在左列填空白） */
+    #page1 .col-main > :nth-child(1) { order: 1; }
+    #page1 .col-side > :nth-child(1) { order: 2; }
+    #page1 .col-main > :nth-child(4) { order: 3; }
+    #page1 .col-side > :nth-child(2) { order: 4; }
+    #page1 .col-main > :nth-child(2) { order: 5; }
+    #page1 .col-main > :nth-child(3) { order: 6; }
+    /* 利润：输入→结果→收入支出与补贴→环形图→备注→按钮（备注在右列填空白） */
+    #page2 .col-main > :nth-child(1) { order: 1; }
+    #page2 .col-side > :nth-child(1) { order: 2; }
+    #page2 .col-side > :nth-child(2) { order: 3; }
+    #page2 .col-side > :nth-child(3) { order: 4; }
+    #page2 .col-side > :nth-child(4) { order: 5; }
+    #page2 .col-main > :nth-child(2) { order: 6; }
+    /* 反推：输入→结果→保本分析→按钮（保本分析在右列填空白） */
+    #page3 .col-main > :nth-child(1) { order: 1; }
+    #page3 .col-side > :nth-child(1) { order: 2; }
+    #page3 .col-side > :nth-child(2) { order: 3; }
+    #page3 .col-main > :nth-child(2) { order: 4; }
     #page1 .actions, #page2 .actions, #page3 .actions { margin: 0; }
 
     /* ===== 平板 / 电脑端自适应（手机端保持原布局） ===== */
@@ -1088,11 +1100,11 @@
         <button class="btn" type="button" onclick="clearPage(1)">一键清空</button>
         <button class="btn primary" type="button" onclick="saveRec(1)">保存这次计算</button>
       </div>
+
+      <div class="card" id="p1_donut"></div>
           </div>
       <div class="col col-side">
       <div class="card result-card" id="p1_result"></div>
-
-      <div class="card" id="p1_donut"></div>
 
       <div class="card" id="p1_sensitivity">
         <div class="card-head"><h2 class="card-title"><span class="title-icon">📈</span>敏感性分析</h2></div>
@@ -1138,11 +1150,6 @@
         <div id="p2_exp"></div>
       </div>
 
-      <div class="card">
-        <input class="note-field" id="p2_note" placeholder="备注" autocomplete="off">
-        <input class="note-field" id="p2_tags" placeholder="标签，用逗号分隔" autocomplete="off" style="margin-top:8px">
-        <p class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额 / 点位双向计算。</p>
-      </div>
 
       <div class="actions">
         <button class="btn" type="button" onclick="clearPage(2)">一键清空</button>
@@ -1185,6 +1192,12 @@
 
       <div class="card" id="p2_donut"></div>
 
+      <div class="card">
+        <input class="note-field" id="p2_note" placeholder="备注" autocomplete="off">
+        <input class="note-field" id="p2_tags" placeholder="标签，用逗号分隔" autocomplete="off" style="margin-top:8px">
+        <p class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额 / 点位双向计算。</p>
+      </div>
+
             </div>
     </section>
 
@@ -1217,6 +1230,15 @@
         <button class="btn" type="button" style="width:100%" onclick="importFromP1()">⬇️ 从商品盈亏表带入成本</button>
       </div>
 
+
+      <div class="actions">
+        <button class="btn" type="button" onclick="clearPage(3)">一键清空</button>
+        <button class="btn primary" type="button" id="p3_apply" onclick="applyTargetPrice()">把目标价带回商品表</button>
+      </div>
+          </div>
+      <div class="col col-side">
+      <div class="card result-card" id="p3_result"></div>
+
       <div class="card" id="p3_breakeven">
         <div class="card-head"><h2 class="card-title"><span class="title-icon">⚖️</span>保本分析</h2></div>
         <div class="field-row">
@@ -1227,14 +1249,6 @@
         </div>
         <div id="p3_breakeven_result"></div>
       </div>
-
-      <div class="actions">
-        <button class="btn" type="button" onclick="clearPage(3)">一键清空</button>
-        <button class="btn primary" type="button" id="p3_apply" onclick="applyTargetPrice()">把目标价带回商品表</button>
-      </div>
-          </div>
-      <div class="col col-side">
-      <div class="card result-card" id="p3_result"></div>
 
             </div>
     </section>
