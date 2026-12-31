@@ -25,8 +25,6 @@
       --good-soft: #e7f7ef;
       --bad: #d92d20;
       --bad-soft: #fff0ee;
-      --warning: #b54708;
-      --warning-soft: #fffaeb;
       --shadow: 0 18px 50px rgba(16,24,40,.10);
       --shadow-sm: 0 8px 24px rgba(16,24,40,.07);
       --radius-xl: 24px;
@@ -237,7 +235,6 @@
       box-shadow: 0 0 0 4px rgba(217,45,32,.09);
     }
 
-    /* 商品表必填项：未填红色，填好绿色 */
     .req-star { color: var(--bad); font-weight: 900; }
     input.req-empty {
       border-color: #f04438 !important;
@@ -406,10 +403,7 @@
       border-color: rgba(199,210,254,.22);
     }
 
-    .result-rows {
-      position: relative;
-      margin-top: 10px;
-    }
+    .result-rows { position: relative; margin-top: 10px; }
 
     .result-line {
       display: grid;
@@ -423,11 +417,7 @@
 
     .result-line:last-child { border-bottom: 0; }
     .result-line span:first-child { color: rgba(255,255,255,.68); }
-    .result-line strong {
-      color: #fff;
-      font-variant-numeric: tabular-nums;
-      text-align: right;
-    }
+    .result-line strong { color: #fff; font-variant-numeric: tabular-nums; text-align: right; }
 
     .result-input-row {
       display: grid;
@@ -438,11 +428,7 @@
       border-bottom: 1px solid rgba(255,255,255,.09);
     }
 
-    .result-input-row label {
-      color: rgba(255,255,255,.72);
-      font-size: 14px;
-      font-weight: 650;
-    }
+    .result-input-row label { color: rgba(255,255,255,.72); font-size: 14px; font-weight: 650; }
 
     .result-input-row input {
       width: 100%;
@@ -488,13 +474,7 @@
       box-shadow: 0 0 0 4px rgba(99,102,241,.12);
     }
 
-    .hint {
-      margin: 10px 2px 0;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.75;
-    }
-
+    .hint { margin: 10px 2px 0; color: var(--muted); font-size: 12px; line-height: 1.75; }
     .hint strong { color: #475467; }
     .result-card .hint { color: rgba(255,255,255,.78); }
     .result-card .hint strong { color: #fff; }
@@ -567,55 +547,31 @@
 
     .history-main { min-width: 0; }
     .history-title {
-      overflow: hidden;
-      color: var(--ink);
-      font-size: 14px;
-      font-weight: 900;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+      overflow: hidden; color: var(--ink); font-size: 14px; font-weight: 900;
+      text-overflow: ellipsis; white-space: nowrap;
     }
 
     .history-meta {
-      margin-top: 5px;
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.55;
-      overflow-wrap: anywhere;
+      margin-top: 5px; color: var(--muted); font-size: 12px;
+      line-height: 1.55; overflow-wrap: anywhere;
     }
 
     .history-tag {
-      display: inline-flex;
-      align-items: center;
-      margin-right: 6px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      color: var(--primary);
-      background: var(--primary-soft);
-      font-size: 11px;
-      font-weight: 850;
+      display: inline-flex; align-items: center; margin-right: 6px;
+      padding: 3px 8px; border-radius: 999px;
+      color: var(--primary); background: var(--primary-soft);
+      font-size: 11px; font-weight: 850;
     }
+    .history-tag.clickable { cursor: pointer; }
+    .history-tag.clickable:hover { background: #dbe4ff; }
 
     .delete-btn {
-      align-self: start;
-      padding: 5px 9px;
-      border: 0;
-      border-radius: 999px;
-      color: var(--bad);
-      background: var(--bad-soft);
-      font: inherit;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
+      align-self: start; padding: 5px 9px; border: 0; border-radius: 999px;
+      color: var(--bad); background: var(--bad-soft);
+      font: inherit; font-size: 12px; font-weight: 800; cursor: pointer;
     }
 
-    .footer {
-      margin-top: 18px;
-      color: #98a2b3;
-      font-size: 12px;
-      line-height: 1.7;
-      text-align: center;
-    }
-
+    .footer { margin-top: 18px; color: #98a2b3; font-size: 12px; line-height: 1.7; text-align: center; }
 
     .donut-wrap { display:flex; align-items:center; gap:18px; }
     .donut-svg { flex:0 0 auto; width:148px; height:148px; }
@@ -661,7 +617,6 @@
       .metric-value { font-size: 17px; }
     }
 
-
     .toolbar{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
     .toolbar .btn{padding:11px 6px;font-size:13px;min-height:44px}
     @media (max-width:520px){.toolbar{grid-template-columns:repeat(2,1fr)}}
@@ -669,14 +624,17 @@
     .set-presets label{font-size:12px;color:var(--muted);font-weight:700}
     .preset-btn{padding:6px 12px;min-height:32px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid #dfe5ef;background:#fff;color:var(--primary);cursor:pointer}
     .preset-btn:hover{background:var(--primary-soft);border-color:#c7d2fe}
+    .tpl-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+    .tpl-bar label{font-size:12px;color:var(--muted);font-weight:700}
+    .tpl-btn{padding:6px 12px;min-height:32px;font-size:12px;font-weight:700;border-radius:999px;border:1px solid #dfe5ef;background:#fff;color:var(--primary);cursor:pointer}
+    .tpl-btn:hover{background:var(--primary-soft);border-color:#c7d2fe}
+    .tpl-btn.danger{color:var(--bad);border-color:#fecdca}
     .hist-tools{display:grid;grid-template-columns:1fr auto auto;gap:8px;margin-bottom:10px;align-items:center}
     .hist-tools .note-field{margin:0;padding:10px 12px;font-size:13px}
     .hist-tools .btn{min-height:40px;padding:8px 12px;font-size:13px}
     @media (max-width:520px){.hist-tools{grid-template-columns:1fr 1fr}.hist-tools .note-field{grid-column:1/-1}}
     .sens-row{display:grid;grid-template-columns:80px 1fr 54px;gap:10px;align-items:center;padding:4px 0}
     .sens-row label{font-size:13px;color:var(--muted);font-weight:650}
-    /* 敏感性滑块：两端半圆的胶囊轨道 + 大圆钮；触摸区加高到 48px 好按准，
-       touch-action:pan-y 让竖向滑动交给页面滚动（不误拖滑块、也不锁死页面），横向拖动才调值 */
     .sens-row input[type=range]{
       --fill:0%;
       -webkit-appearance:none;appearance:none;
@@ -719,6 +677,8 @@
     .sens-result{margin-top:10px;padding:12px 14px;background:#f8fafc;border:1px solid var(--line);border-radius:14px;display:grid;gap:6px}
     .sens-result div{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted)}
     .sens-result strong{font-size:16px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+    .sens-subsection{margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+    .sens-subsection h3{margin:0 0 8px;font-size:14px;font-weight:850;color:var(--primary-deep)}
     .be-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
     .be-row:last-child{border-bottom:0}
     .be-row span{color:var(--muted)}
@@ -731,6 +691,11 @@
     .compare-table{border-collapse:collapse;width:100%;font-size:13px;min-width:320px}
     .compare-table th,.compare-table td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
     .compare-table th:first-child,.compare-table td:first-child{text-align:left}
+    .compare-table th.sortable{cursor:pointer;user-select:none;position:relative;padding-right:18px}
+    .compare-table th.sortable:hover{background:var(--primary-soft)}
+    .compare-table th.sortable::after{content:"";position:absolute;right:6px;top:50%;transform:translateY(-50%);border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;opacity:.35}
+    .compare-table th.sortable.asc::after{transform:translateY(-50%) rotate(180deg);opacity:1}
+    .compare-table th.sortable.desc::after{opacity:1}
     .hist-check{width:20px;height:20px;accent-color:var(--primary);flex:none}
     #shotOverlay{position:fixed;inset:0;background:linear-gradient(180deg,#f8fafc,var(--bg));z-index:50;overflow:auto;padding:18px}
     .shot-big{font-size:56px;font-weight:800;text-align:center;line-height:1.1}
@@ -738,8 +703,6 @@
     .shot-sub{text-align:center;color:var(--muted);margin-bottom:14px}
     .month-row{display:flex;justify-content:space-between;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14px}
 
-    /* iOS Safari：输入框字号<16px 聚焦时会自动放大整页，统一提到 16px 阻止整页缩放；
-       改为只让被点的输入框本身轻微放大+光环高亮（transform 不影响布局，不撑出横向滚动） */
     input, select, textarea { font-size: 16px !important; }
     .input-wrap input, .result-input-row input, .name-field, .note-field, .set-row input {
       transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease, background .18s ease;
@@ -757,13 +720,197 @@
       z-index: 2;
     }
 
+    /* ===== 深色模式 ===== */
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f1117;
+        --surface: rgba(30, 33, 45, .88);
+        --surface-solid: #1e212d;
+        --ink: #e8eaf0;
+        --muted: #9ca3b5;
+        --faint: #6b7280;
+        --line: #2d3142;
+        --primary: #818cf8;
+        --primary-soft: rgba(129, 140, 248, .15);
+        --primary-deep: #a5b4fc;
+        --good: #34d399;
+        --good-soft: rgba(52, 211, 153, .15);
+        --bad: #f87171;
+        --bad-soft: rgba(248, 113, 113, .15);
+        --shadow: 0 18px 50px rgba(0,0,0,.4);
+        --shadow-sm: 0 8px 24px rgba(0,0,0,.3);
+      }
+      body {
+        background:
+          radial-gradient(circle at 8% -10%, rgba(99,102,241,.12), transparent 32rem),
+          radial-gradient(circle at 100% 0%, rgba(14,165,233,.08), transparent 28rem),
+          linear-gradient(180deg, #0f1117 0%, #0a0c12 100%);
+      }
+      body::before {
+        background-image:
+          linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+      }
+      .hero-badge {
+        background: linear-gradient(145deg, rgba(40,43,58,.95), rgba(30,33,45,.82));
+        border-color: rgba(255,255,255,.1);
+      }
+      .tabs {
+        background: rgba(30, 33, 45, .72);
+        border-color: rgba(45,49,66,.9);
+      }
+      .name-field {
+        background: #2a1f1f;
+        border-color: var(--bad);
+        color: var(--ink);
+      }
+      .name-field::placeholder { color: var(--bad); opacity: .6; }
+      .name-field:focus { background: #1e212d; }
+      .req-empty {
+        background: #2a1f1f !important;
+        border-color: var(--bad) !important;
+      }
+      .req-filled {
+        background: #1a2a24 !important;
+        border-color: var(--good) !important;
+      }
+      .req-filled:focus { background: #1e212d !important; }
+      .req-filled::placeholder { color: var(--good); }
+      .field-label { color: var(--muted); }
+      .input-wrap input {
+        background: #151821;
+        border-color: #2d3142;
+        color: var(--ink);
+      }
+      .input-wrap input::placeholder { color: #5a6274; }
+      .input-wrap input:focus {
+        background: #1e212d;
+        border-color: var(--primary);
+      }
+      .pct-input { background: #252836 !important; }
+      .note-field {
+        background: #151821;
+        border-color: #2d3142;
+        color: var(--ink);
+      }
+      .note-field:focus {
+        background: #1e212d;
+        border-color: var(--primary);
+      }
+      .hint { color: var(--muted); }
+      .hint strong { color: var(--ink); }
+      .section-label { color: var(--primary-deep); }
+      .field-row { border-bottom-color: #2d3142; }
+      .history-item {
+        background: #1a1d28;
+        border-color: #2d3142;
+      }
+      .history-item:hover {
+        background: #222533;
+        border-color: #4a4f7a;
+      }
+      .history-empty {
+        background: #1a1d28;
+        border-color: #3a3f52;
+      }
+      .history-meta { color: var(--muted); }
+      .history-tag {
+        background: var(--primary-soft);
+        color: var(--primary-deep);
+      }
+      .history-tag.clickable:hover { background: #3a3f7a; }
+      .delete-btn {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .footer { color: var(--faint); }
+      .legend-name { color: var(--muted); }
+      .sens-result {
+        background: #151821;
+        border-color: #2d3142;
+      }
+      .month-row { border-color: #2d3142; }
+      .btn {
+        background: rgba(30, 33, 45, .9);
+        border-color: #2d3142;
+        color: var(--ink);
+      }
+      .btn:hover { background: rgba(40, 43, 58, .9); }
+      .btn.primary {
+        background: linear-gradient(135deg, #4f46e5, #6366f1 55%, #0ea5e9);
+        color: #fff;
+      }
+      .preset-btn, .tpl-btn {
+        background: #1e212d;
+        border-color: #2d3142;
+        color: var(--primary);
+      }
+      .preset-btn:hover, .tpl-btn:hover {
+        background: var(--primary-soft);
+        border-color: #4a4f7a;
+      }
+      .tpl-btn.danger { color: var(--bad); border-color: #5a2d2d; }
+      .compare-table th, .compare-table td { border-color: #2d3142; }
+      .compare-table th.sortable:hover { background: var(--primary-soft); }
+      .sens-row input[type=range]::-webkit-slider-runnable-track {
+        background: linear-gradient(90deg, var(--primary) 0, var(--primary) var(--fill), #2d3142 var(--fill), #2d3142 100%);
+      }
+      .sens-row input[type=range]::-moz-range-track { background: #2d3142; }
+      .sens-row input[type=range]::-webkit-slider-thumb {
+        background: #1e212d;
+        border-color: var(--primary);
+      }
+      .sens-row input[type=range]::-moz-range-thumb {
+        background: #1e212d;
+        border-color: var(--primary);
+      }
+      .warn-banner {
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .donut-empty { color: var(--faint); }
+      .donut-center-label { fill: var(--muted); }
+      .donut-center-value { fill: var(--ink); }
+      .donut-center-value.good { fill: var(--good); }
+      .donut-center-value.bad { fill: var(--bad); }
+      #p2_extra .result-input-row input {
+        background: #151821;
+        border-color: #2d3142;
+        color: var(--ink);
+      }
+      #p2_extra .result-input-row input:disabled {
+        background: #252836;
+        color: var(--muted);
+      }
+      #p2_extra .result-input-row input:focus {
+        background: #1e212d;
+        border-color: var(--primary);
+      }
+      .required {
+        border-color: #5a2d2d;
+        background: var(--bad-soft);
+        color: var(--bad);
+      }
+      .req-star { color: var(--bad); }
+      .set-presets, .set-row { border-color: #2d3142; }
+      .set-presets label, .tpl-bar label { color: var(--muted); }
+      .be-row strong { color: var(--primary); }
+      .donut-note { color: var(--muted); }
+      input.invalid { background: #2a1f1f !important; border-color: var(--bad) !important; }
+      #shotOverlay {
+        background: linear-gradient(180deg, #1a1d28, #0f1117);
+      }
+      .shot-sub { color: var(--muted); }
+      .shot-name { color: var(--ink); }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; }
     }
     @media print {
       body { background: #fff !important; }
       body::before { display: none !important; }
-      .tabs, .toolbar, .actions, .hero-badge, .footer, .history-list, .hist-tools, .delete-btn, .hist-check, #settingsCard, #shotOverlay, #p1_sensitivity { display: none !important; }
+      .tabs, .toolbar, .actions, .hero-badge, .footer, .history-list, .hist-tools, .delete-btn, .hist-check, #settingsCard, #shotOverlay, #p1_sensitivity, .tpl-bar { display: none !important; }
       .shell { padding: 0; max-width: 100%; }
       .card { box-shadow: none; border: 1px solid #ddd; break-inside: avoid; background: #fff !important; }
       .result-card { background: #fff !important; color: #000 !important; border: 1px solid #ddd; }
@@ -810,6 +957,7 @@
           <h2 class="card-title"><span class="title-icon">🧾</span>商品盈亏表</h2>
           <span class="required">*必填</span>
         </div>
+        <div class="tpl-bar" id="p1_tpl_bar"></div>
         <input class="name-field req-empty" id="p1_name" placeholder="商品名，如：两桶" autocomplete="off" aria-required="true" oninput="updateRequiredStates()">
         <div id="p1_rows"></div>
       </div>
@@ -831,10 +979,23 @@
           <div><span>调整后净利</span><strong id="sens_net">--</strong></div>
         </div>
         <p class="hint">拖动滑块看 what-if 变化，不影响主结果。未拖动时与主表单同步。</p>
+
+        <div class="sens-subsection">
+          <h3>广告费上限反推</h3>
+          <div class="sens-row"><label for="target_netrate">目标净利率</label>
+            <input type="range" id="target_netrate" min="0" max="30" step="0.5" value="10" oninput="calcAdCap()"><span id="target_netrate_val">10%</span></div>
+          <div class="sens-result">
+            <div><span>广告费上限</span><strong id="ad_cap">--</strong></div>
+            <div><span>当前付费</span><strong id="ad_current">--</strong></div>
+            <div><span>剩余可投</span><strong id="ad_remain">--</strong></div>
+          </div>
+          <p class="hint">保持目标净利率不变，付费最多能投多少。负数表示当前已超。</p>
+        </div>
       </div>
 
       <div class="card">
         <input class="note-field" id="p1_note" placeholder="备注：比如 8月活动价" autocomplete="off">
+        <input class="note-field" id="p1_tags" placeholder="标签，用逗号分隔，如：8月,拼多多,净水器" autocomplete="off" style="margin-top:8px">
         <p class="hint">先填活动价，之后每项填金额自动算点位、填点位自动算金额。结算 ROI 按原表反推为 <strong>1 ÷ 净利率</strong>，如与你的口径不同可再调整。</p>
       </div>
 
@@ -894,6 +1055,7 @@
 
       <div class="card">
         <input class="note-field" id="p2_note" placeholder="备注" autocomplete="off">
+        <input class="note-field" id="p2_tags" placeholder="标签，用逗号分隔" autocomplete="off" style="margin-top:8px">
         <p class="hint">点位分母为收入合计。先填结算金额和部分退款，之后每项金额 / 点位双向计算。</p>
       </div>
 
@@ -955,11 +1117,11 @@
         <h2 class="card-title"><span class="title-icon">🗂️</span>历史记录</h2>
       </div>
       <div class="toolbar" style="grid-template-columns:1fr 1fr;margin-top:0">
-        <button class="btn" type="button" onclick="compareRecs()">⚖️ 对比所选(2-3条)</button>
+        <button class="btn" type="button" onclick="compareRecs()">⚖️ 对比所选</button>
         <button class="btn" type="button" onclick="exportCSV()">📥 导出Excel(CSV)</button>
       </div>
       <div class="hist-tools">
-        <input class="note-field" id="histSearch" placeholder="搜索名称/备注/时间..." oninput="renderHist()">
+        <input class="note-field" id="histSearch" placeholder="搜索名称/备注/标签/时间..." oninput="renderHist()">
         <button class="btn" type="button" onclick="exportJSON()">💾 备份</button>
         <button class="btn" type="button" onclick="importJSON()">📂 恢复</button>
       </div>
@@ -973,45 +1135,33 @@
     </section>
     <div id="shotOverlay" class="hidden"></div>
     <footer class="footer">
-      本地计算 · 不上传数据 · 自动保存草稿 · 建议定期备份
+      本地计算 · 不上传数据 · 自动保存草稿 · 支持深色模式 · 建议定期备份
     </footer>
   </main>
 
   <script>
     const F1 = [
-      ["price", "活动价"],
-      ["cost", "产品成本"],
-      ["logistics", "物流成本"],
-      ["insurance", "运费险"],
-      ["platform", "平台扣点"],
-      ["tax", "税务"],
-      ["labor", "人工"],
-      ["aftersale", "售后"],
-      ["commission", "佣金"],
-      ["paid", "付费"],
-      ["refund", "退货率"]
+      ["price", "活动价"], ["cost", "产品成本"], ["logistics", "物流成本"],
+      ["insurance", "运费险"], ["platform", "平台扣点"], ["tax", "税务"],
+      ["labor", "人工"], ["aftersale", "售后"], ["commission", "佣金"],
+      ["paid", "付费"], ["refund", "退货率"]
     ];
-
-    const INC = [
-      ["settle", "结算金额"],
-      ["refundpart", "部分退款（官补）"]
-    ];
-
+    const INC = [["settle", "结算金额"], ["refundpart", "部分退款（官补）"]];
     const EXP = [
-      ["goods", "进货成本"],
-      ["express", "快递"],
-      ["platform", "平台扣点"],
-      ["insurance", "运费险"],
-      ["smallpay", "小额打款"],
-      ["diff", "补差"],
-      ["deduct1", "扣款1 缺货/超时"],
-      ["deduct2", "扣款2 品退运费"],
-      ["commission", "佣金"],
-      ["promo", "商品推广"],
-      ["labor", "人工"],
-      ["tax", "税"],
-      ["aftersale", "售后"]
+      ["goods", "进货成本"], ["express", "快递"], ["platform", "平台扣点"],
+      ["insurance", "运费险"], ["smallpay", "小额打款"], ["diff", "补差"],
+      ["deduct1", "扣款1 缺货/超时"], ["deduct2", "扣款2 品退运费"],
+      ["commission", "佣金"], ["promo", "商品推广"], ["labor", "人工"],
+      ["tax", "税"], ["aftersale", "售后"]
     ];
+    const PLATFORM_PRESETS = [
+      { name: "淘宝/天猫", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
+      { name: "拼多多", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
+      { name: "抖音", platform1: "1", platform2: "1", tax1: "1", tax2: "1" },
+      { name: "京东", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
+      { name: "小红书", platform1: "5", platform2: "5", tax1: "1", tax2: "1" }
+    ];
+    const TPL_FIELDS = ["cost", "logistics", "insurance", "platform", "tax", "labor", "aftersale", "commission", "paid", "refund"];
 
     const numParse = x => { const n = parseFloat(String(x ?? "").replace(/,/g, "").trim()); return isNaN(n) ? 0 : n; };
     const v = id => { const e = document.getElementById(id); return e ? numParse(e.value) : 0; };
@@ -1022,10 +1172,8 @@
     }
     function lsSet(key, val) { try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {} }
     const getList = () => { const x = lsGet("profitCalc", []); return Array.isArray(x) ? x : []; };
-    const fmt = (n, d = 2) => Number(n).toLocaleString("zh-CN", {
-      minimumFractionDigits: d,
-      maximumFractionDigits: d
-    });
+    const getTemplates = () => { const x = lsGet("profitCalcTemplates", []); return Array.isArray(x) ? x : []; };
+    const fmt = (n, d = 2) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: d, maximumFractionDigits: d });
     const signed = n => `${n < 0 ? "-" : ""}${fmt(Math.abs(n))}`;
     const pctClass = n => n < 0 ? "bad" : "good";
 
@@ -1043,13 +1191,10 @@
         </div>
       `).join("");
     }
-
     rows("p1_rows", F1, "p1");
     rows("p2_inc", INC, "p2");
     rows("p2_exp", EXP, "p2");
 
-    // 平台扣点默认 0.6%：点位为准，金额随活动价/收入自动算；
-    // 手动改平台扣点金额后切换为金额为准（点位按金额反算），手动改点位则切回点位为准。
     const SET = Object.assign({platform1:"0.6",platform2:"0.6",tax1:"1",tax2:"0.6",refund:"20",commission:"0",paid:"0",threshold:"5"},
       lsGet("profitCalcSettings", {}));
     let curPage = 1;
@@ -1060,53 +1205,39 @@
       document.getElementById(`${p}_platform_pct`).value = p==="p1"?SET.platform1:SET.platform2;
       document.getElementById(`${p}_platform`).value = "";
     }
-
     function syncPlatform(p) {
       if (!platformFromPct[p]) return;
       const b = base(p);
       const pctEl = document.getElementById(`${p}_platform_pct`);
-      document.getElementById(`${p}_platform`).value =
-        b && pctEl.value !== "" ? raw2(b * (numParse(pctEl.value)) / 100) : "";
+      document.getElementById(`${p}_platform`).value = b && pctEl.value !== "" ? raw2(b * numParse(pctEl.value) / 100) : "";
     }
-
     setPlatformDefault("p1");
     setPlatformDefault("p2");
 
-    // 税务默认：商品表「税务」1%，利润表「税」0.6%；
-    // 与平台扣点同一逻辑：点位为准，手动改金额切金额为准，手动改点位切回点位为准。
     const taxKey = { p1: "tax", p2: "tax" };
     const taxDefaultPct = { p1: SET.tax1, p2: SET.tax2 };
     const taxFromPct = { p1: true, p2: true };
-
     function setTaxDefault(p) {
       taxFromPct[p] = true;
       document.getElementById(`${p}_${taxKey[p]}_pct`).value = taxDefaultPct[p];
       document.getElementById(`${p}_${taxKey[p]}`).value = "";
     }
-
     function syncTax(p) {
       if (!taxFromPct[p]) return;
       const b = base(p);
       const pctEl = document.getElementById(`${p}_${taxKey[p]}_pct`);
-      document.getElementById(`${p}_${taxKey[p]}`).value =
-        b && pctEl.value !== "" ? raw2(b * (numParse(pctEl.value)) / 100) : "";
+      document.getElementById(`${p}_${taxKey[p]}`).value = b && pctEl.value !== "" ? raw2(b * numParse(pctEl.value) / 100) : "";
     }
-
     setTaxDefault("p1");
     setTaxDefault("p2");
 
-    // 商品盈亏表退货率默认 20%：金额框与点位框都表示百分比本身，可手动改。
     function setRefundDefault() {
       document.getElementById("p1_refund").value = SET.refund;
       document.getElementById("p1_refund_pct").value = SET.refund;
     }
-
     setRefundDefault();
 
-    // 商品盈亏表佣金、付费默认 0：金额框与点位框都带出 0；
-    // 手动改点位则点位为准（金额随活动价自动算），手动改金额则金额为准（点位反算）。
     const commPaidFromPct = { commission: true, paid: true };
-
     function setCommPaidDefault() {
       ["commission", "paid"].forEach(k => {
         commPaidFromPct[k] = true;
@@ -1114,17 +1245,14 @@
         document.getElementById(`p1_${k}_pct`).value = SET[k];
       });
     }
-
     function syncCommPaid() {
       const b = base("p1");
       ["commission", "paid"].forEach(k => {
         if (!commPaidFromPct[k]) return;
         const pctEl = document.getElementById(`p1_${k}_pct`);
-        document.getElementById(`p1_${k}`).value =
-          b && pctEl.value !== "" ? raw2(b * (numParse(pctEl.value)) / 100) : "0";
+        document.getElementById(`p1_${k}`).value = b && pctEl.value !== "" ? raw2(b * numParse(pctEl.value) / 100) : "0";
       });
     }
-
     setCommPaidDefault();
 
     function base(p) {
@@ -1140,36 +1268,21 @@
       const b = base(p);
       const a = v(`${p}_${k}`);
       const pe = document.getElementById(`${p}_${k}_pct`);
-
-      if (k === "refund" && p === "p1") {
-        pe.value = document.getElementById(`${p}_${k}`).value;
-        calc();
-        return;
-      }
-
+      if (k === "refund" && p === "p1") { pe.value = document.getElementById(`${p}_${k}`).value; calc(); return; }
       pe.value = b ? raw2(a / b * 100) : "";
       calc();
     }
-
     function onPct(p, k) {
       if (k === "platform") platformFromPct[p] = true;
       if (k === taxKey[p]) taxFromPct[p] = true;
       if (p === "p1" && k in commPaidFromPct) commPaidFromPct[k] = true;
       const b = base(p);
       const pc = v(`${p}_${k}_pct`);
-
-      if (k === "refund" && p === "p1") {
-        document.getElementById(`${p}_${k}`).value =
-          document.getElementById(`${p}_${k}_pct`).value;
-        calc();
-        return;
-      }
-
+      if (k === "refund" && p === "p1") { document.getElementById(`${p}_${k}`).value = document.getElementById(`${p}_${k}_pct`).value; calc(); return; }
       if (b) { document.getElementById(`${p}_${k}`).value = raw2(b * pc / 100); delete pendingPct[`${p}_${k}`]; }
       else if (document.getElementById(`${p}_${k}_pct`).value !== "") pendingPct[`${p}_${k}`] = true;
       calc();
     }
-
     function refreshPct(p, fields) {
       const b = base(p);
       if (b) fields.forEach(([k]) => {
@@ -1190,8 +1303,11 @@
       });
     }
 
-
     const DONUT_COLORS = ["#4f46e5","#0ea5e9","#06b6d4","#8b5cf6","#f59e0b","#f97316","#ec4899","#64748b","#94a3b8","#10b981","#84cc16","#eab308","#14b8a6"];
+    const P1_COLOR_MAP = {
+      "产品成本": "#4f46e5", "物流成本": "#0ea5e9", "运费险": "#06b6d4", "平台扣点": "#8b5cf6",
+      "税务": "#f59e0b", "人工": "#f97316", "售后": "#ec4899", "佣金": "#64748b", "付费": "#94a3b8", "净利": "#10b981"
+    };
     function donutHTML(title, segments, denom, centerLabel, centerValue, centerClass, note) {
       const segs = segments.filter(x => x.value > 0);
       const total = segs.reduce((a,x)=>a+x.value,0);
@@ -1219,19 +1335,25 @@
         </div>${note ? `<div class="donut-note">${note}</div>` : ""}`;
     }
 
+    // 成本占比排序：非净利项按金额降序，净利/补后利润放最后
     function p1Segs() {
       const m = window._p1 || {};
-      return [
+      const items = [
         ["产品成本", m.cost||0], ["物流成本", m.logistics||0], ["运费险", m.insurance||0],
         ["平台扣点", m.platform||0], ["税务", m.tax||0], ["人工", m.labor||0],
-        ["售后", m.aftersale||0], ["佣金", m.comm||0], ["付费", m.paid||0],
-        ["净利", Math.max(m.net||0,0)]
-      ].map(([label,value],i)=>({label,value,color: label==="净利" ? "#10b981" : DONUT_COLORS[i]}));
+        ["售后", m.aftersale||0], ["佣金", m.comm||0], ["付费", m.paid||0]
+      ];
+      const sorted = items.slice().sort((a,b) => b[1] - a[1]);
+      sorted.push(["净利", Math.max(m.net||0,0)]);
+      return sorted.map(([label, value]) => ({
+        label, value, color: P1_COLOR_MAP[label] || DONUT_COLORS[0]
+      }));
     }
     function p2Segs() {
-      const segs = EXP.map(([k,label],i)=>({label, value:v(`p2_${k}`), color:DONUT_COLORS[i]}));
-      if ((window._p2?.after||0) > 0) segs.push({label:"补后利润", value:window._p2.after, color:"#10b981"});
-      return segs;
+      const items = EXP.map(([k,label], i) => ({ label, value: v(`p2_${k}`), color: DONUT_COLORS[i] }));
+      const sorted = items.slice().sort((a,b) => b.value - a.value);
+      if ((window._p2?.after||0) > 0) sorted.push({ label: "补后利润", value: window._p2.after, color: "#10b981" });
+      return sorted;
     }
     function p3Segs() {
       const r = reverseCalc();
@@ -1267,7 +1389,7 @@
     }
 
     function markInvalid() {
-      document.querySelectorAll("#page1 input[inputmode=decimal], #page2 input[inputmode=decimal], #page3 input[inputmode=decimal]").forEach(e => {
+      document.querySelectorAll("#page1 input[inputmode=decimal], #page2 input[inputmode=decimal], #page3 input[inputmode=decimal], #settingsCard input[inputmode=decimal]").forEach(e => {
         if (e.disabled || e.type === "checkbox") return;
         const raw = String(e.value).replace(/,/g, "").trim();
         let bad = raw !== "" && (isNaN(parseFloat(raw)) || parseFloat(raw) < 0);
@@ -1276,6 +1398,7 @@
         if (bad) e.setAttribute("aria-invalid", "true"); else e.removeAttribute("aria-invalid");
       });
     }
+
     function calcInner() {
       updateRequiredStates();
       markInvalid();
@@ -1294,7 +1417,7 @@
       const total = cost + baseOp;
       const comm = v("p1_commission");
       const paid = v("p1_paid");
-      const refund = Math.min(Math.max(v("p1_refund"), 0), 100) / 100; // 退货率超100%按100%算，避免净利率符号翻转
+      const refund = Math.min(Math.max(v("p1_refund"), 0), 100) / 100;
       const net = price - total - comm - paid;
       const netRate = price ? net / price * (1 - refund) * 100 : 0;
       window._p1 = {price,cost,baseOp,total,comm,paid,refund:refund*100,net,netRate,logistics:v("p1_logistics"),insurance:v("p1_insurance"),platform:v("p1_platform"),tax:v("p1_tax"),labor:v("p1_labor"),aftersale:v("p1_aftersale")};
@@ -1336,11 +1459,10 @@
         </div>
       `;
 
-
       document.getElementById("p1_donut").innerHTML =
         donutHTML("成本构成", p1Segs(), price, "净利率", fmt(netRate)+"%", pctClass(netRate),
           net < 0 ? `亏损 ${fmt(-net)} 未计入环形图，图例占比为各项占活动价比例，合计可超过 100%。`
-          : (!price ? "未填活动价，图例占比按构成总额计算。" : ""));
+          : (!price ? "未填活动价，图例占比按构成总额计算。" : "图例已按金额从大到小排序。"));
 
       renderReversePage();
       const inc = base("p2");
@@ -1377,14 +1499,16 @@
 
       document.getElementById("p2_inc_total").value = fmt(inc, 0);
       document.getElementById("p2_exp_total").value = fmt(exp, 0);
-      document.getElementById("p2_inc_total_pct").value = inc ? "100.00" : "";
+      document.getElementById("p2_inc_total_pct").value = inc ? "--" : "";
       document.getElementById("p2_exp_total_pct").value = inc ? fmt(exp / inc * 100) : "";
       document.getElementById("p2_subsidy_pct").value = inc ? fmt(subsidy / inc * 100) : "";
       document.getElementById("p2_donut").innerHTML =
         donutHTML("支出构成", p2Segs(), inc, "补后利润率", (inc?fmt(after/inc*100):"0.00")+"%", pctClass(after),
           after < 0 ? `补后亏损 ${fmt(-after)} 未计入环形图，图例占比为各项占收入合计比例，合计可超过 100%。`
-          : (!inc ? "未填收入，图例占比按支出总额计算。" : ""));
+          : (!inc ? "未填收入，图例占比按支出总额计算。" : "图例已按金额从大到小排序。"));
+
       calcSensitivity();
+      calcAdCap();
       renderBreakeven();
       saveDraft();
     }
@@ -1410,19 +1534,21 @@
       setTaxDefault(`p${n}`);
       Object.keys(pendingPct).forEach(k => { if (k.startsWith(`p${n}_`)) delete pendingPct[k]; });
       if (n === 1) { setRefundDefault(); setCommPaidDefault(); }
-      if (n === 2) {
-        window._subsidy = 0;
-        window._subsidyRaw = "";
-        window._rr = "";
-      }
+      if (n === 2) { window._subsidy = 0; window._subsidyRaw = ""; window._rr = ""; }
       calc();
     }
 
+    function parseTags(str) {
+      return String(str || "").split(/[,，]/).map(s => s.trim()).filter(Boolean);
+    }
+
     function snapshot(n) {
+      const tagsEl = document.getElementById(`p${n}_tags`);
       const o = {
         page: n,
         name: document.getElementById(`p${n}_name`).value.trim(),
         note: document.getElementById(`p${n}_note`).value,
+        tags: parseTags(tagsEl ? tagsEl.value : ""),
         time: new Date().toLocaleString("zh-CN"),
         data: {},
         result: document.getElementById(`p${n}_result`).innerText
@@ -1440,22 +1566,12 @@
 
     function saveRec(n) {
       const name = document.getElementById(`p${n}_name`).value.trim();
-      if (!name) {
-        alert("先填名称，必填");
-        document.getElementById(`p${n}_name`).focus();
-        return;
-      }
+      if (!name) { alert("先填名称，必填"); document.getElementById(`p${n}_name`).focus(); return; }
       if (n === 1 && !(document.getElementById("p1_price").value.trim() !== "" && v("p1_price") > 0)) {
-        updateRequiredStates();
-        alert("先填活动价，必填");
-        document.getElementById("p1_price").focus();
-        return;
+        updateRequiredStates(); alert("先填活动价，必填"); document.getElementById("p1_price").focus(); return;
       }
       if (n === 2 && !(document.getElementById("p2_settle").value.trim() !== "" && v("p2_settle") > 0)) {
-        updateRequiredStates();
-        alert("先填结算金额，必填");
-        document.getElementById("p2_settle").focus();
-        return;
+        updateRequiredStates(); alert("先填结算金额，必填"); document.getElementById("p2_settle").focus(); return;
       }
       const list = getList();
       list.unshift(snapshot(n));
@@ -1466,28 +1582,45 @@
       alert("已保存");
     }
 
+    // 历史记录勾选状态，搜索/重建后保持
+    let selectedHist = new Set();
+    function toggleHist(idx, checked) {
+      if (checked) selectedHist.add(idx); else selectedHist.delete(idx);
+    }
     function renderHist() {
-      const cb = document.getElementById("compareBox"); if (cb) cb.innerHTML = "";
+      const cb = document.getElementById("compareBox");
+      if (cb && !compareActive) cb.innerHTML = "";
       const list = getList();
       const q = (document.getElementById("histSearch")?.value || "").trim().toLowerCase();
       const indexed = list.map((r, i) => ({ r, i }));
+      // 清理越界的勾选
+      [...selectedHist].forEach(i => { if (i >= list.length) selectedHist.delete(i); });
       const filtered = q ? indexed.filter(({ r }) =>
         String(r.name || "").toLowerCase().includes(q) ||
         String(r.note || "").toLowerCase().includes(q) ||
-        String(r.time || "").toLowerCase().includes(q)
+        String(r.time || "").toLowerCase().includes(q) ||
+        (Array.isArray(r.tags) && r.tags.some(t => String(t).toLowerCase().includes(q)))
       ) : indexed;
       document.getElementById("hist").innerHTML = filtered.length ? filtered.map(({ r, i }) => `
         <div class="history-item" onclick="loadRec(${i})">
-          <input type="checkbox" class="hist-check" data-i="${i}" aria-label="勾选对比" onclick="event.stopPropagation()">
+          <input type="checkbox" class="hist-check" data-i="${i}" aria-label="勾选对比" ${selectedHist.has(i) ? "checked" : ""} onclick="event.stopPropagation();toggleHist(${i},this.checked)" onchange="toggleHist(${i},this.checked)">
           <div class="history-main">
             <div class="history-title">${escapeHtml(r.name)}</div>
             <div class="history-meta">
               <span class="history-tag">${r.page === 1 ? "商品盈亏" : r.page === 3 ? "反推定价" : "利润盈亏"}</span>${escapeHtml(r.time)}${r.note ? ` · ${escapeHtml(r.note)}` : ""}
+              ${Array.isArray(r.tags) && r.tags.length ? `<div style="margin-top:4px">${r.tags.map(t => `<span class="history-tag clickable" onclick="event.stopPropagation();setSearchByTag('${escapeAttr(t)}')">${escapeHtml(t)}</span>`).join("")}</div>` : ""}
             </div>
           </div>
           <button class="delete-btn" type="button" aria-label="删除记录" onclick="event.stopPropagation();delRec(${i})">删除</button>
         </div>
       `).join("") : `<div class="history-empty">${q ? "没有匹配的记录" : "暂无记录，保存后可在这里一键调出"}</div>`;
+    }
+    function setSearchByTag(tag) {
+      const input = document.getElementById("histSearch");
+      if (input) { input.value = tag; renderHist(); }
+    }
+    function escapeAttr(str) {
+      return String(str).replace(/\\/g, "\\\\").replace(/'/g, "\\'").replace(/"/g, "&quot;");
     }
 
     function loadRec(i) {
@@ -1496,7 +1629,6 @@
       r.data = (r.data && typeof r.data === "object") ? r.data : {};
       show(r.page);
       clearPage(r.page);
-      // 旧记录兼容：人员/公司/税 -> 人工，复新 -> 售后
       if (r.page === 2) {
         if (r.data.p2_staff !== undefined && r.data.p2_labor === undefined) r.data.p2_labor = r.data.p2_staff;
         if (r.data.p2_staff_pct !== undefined && r.data.p2_labor_pct === undefined) r.data.p2_labor_pct = r.data.p2_staff_pct;
@@ -1507,12 +1639,13 @@
         const e = document.getElementById(id);
         if (e) e.value = val;
       });
+      const tagsEl = document.getElementById(`p${r.page}_tags`);
+      if (tagsEl) tagsEl.value = Array.isArray(r.tags) ? r.tags.join(",") : "";
       window._subsidy = numParse(r.data._subsidy);
       window._subsidyRaw = r.data._subsidyRaw !== undefined ? String(r.data._subsidyRaw)
         : (r.data.p2_subsidy !== undefined ? String(r.data.p2_subsidy) : (window._subsidy ? String(window._subsidy) : ""));
       window._rr = r.data._rr || "";
       if (r.page === 2) {
-        // p2_subsidy/p2_refundrate 已由上面的批量恢复填好；仅旧记录缺字段时补
         if (r.data.p2_subsidy === undefined) document.getElementById("p2_subsidy").value = window._subsidyRaw;
         if (r.data.p2_refundrate === undefined) document.getElementById("p2_refundrate").value = window._rr;
         window._rr = document.getElementById("p2_refundrate").value;
@@ -1524,7 +1657,6 @@
         else if (refundPctEl.value !== "") refundEl.value = refundPctEl.value;
       }
       if (r.page === 3) { calc(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-      // 恢复记录时判断平台扣点以点位还是金额为准，避免 calc 覆盖保存的金额
       const lp = `p${r.page}`;
       const lAmt = v(`${lp}_platform`), lPct = v(`${lp}_platform_pct`), lBase = base(lp);
       platformFromPct[lp] = r.data._platformFromPct !== undefined ? !!r.data._platformFromPct
@@ -1533,7 +1665,6 @@
       taxFromPct[lp] = r.data._taxFromPct !== undefined ? !!r.data._taxFromPct
         : (!tAmt || (lBase > 0 && Math.abs(tAmt - lBase * tPct / 100) <= 0.0051));
       if (r.page === 1) {
-        // 恢复记录时判断佣金/付费以点位还是金额为准；旧记录为空则按默认 0
         ["commission", "paid"].forEach(k => {
           const aEl = document.getElementById(`p1_${k}`);
           const pEl = document.getElementById(`p1_${k}_pct`);
@@ -1552,6 +1683,7 @@
       const list = getList();
       list.splice(i, 1);
       lsSet("profitCalc", list);
+      selectedHist = new Set();
       renderHist(); renderMonthly();
     }
 
@@ -1575,9 +1707,6 @@
       });
     });
 
-
-    // ===== 新增功能 =====
-    // ===== 反推定价（第三页签，独立输入）=====
     function reverseCalc(){
       const cost=v("p3_cost"), price=v("p3_price");
       const targetRaw=document.getElementById("p3_target_pct").value;
@@ -1624,13 +1753,6 @@
       calc();alert("已从商品盈亏表带入成本");
     }
 
-    const PLATFORM_PRESETS = [
-      { name: "淘宝/天猫", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
-      { name: "拼多多", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
-      { name: "抖音", platform1: "1", platform2: "1", tax1: "1", tax2: "1" },
-      { name: "京东", platform1: "0.6", platform2: "0.6", tax1: "1", tax2: "0.6" },
-      { name: "小红书", platform1: "5", platform2: "5", tax1: "1", tax2: "1" }
-    ];
     function applyPreset(i) {
       const p = PLATFORM_PRESETS[i];
       if (!p) return;
@@ -1647,7 +1769,7 @@
         + `<div class="set-presets"><label>平台预设：</label>`
         + PLATFORM_PRESETS.map((p, i) => `<button type="button" class="preset-btn" onclick="applyPreset(${i})">${p.name}</button>`).join("")
         + `</div>`+
-        rows.map(([k,l])=>`<div class="set-row"><span>${l}</span><div class="input-wrap"><input id="set_${k}" inputmode="decimal" value="${SET[k]}"></div><span>%</span></div>`).join("")+
+        rows.map(([k,l])=>`<div class="set-row"><span>${l}</span><div class="input-wrap"><input id="set_${k}" inputmode="decimal" value="${SET[k]}" oninput="markInvalid()"></div><span>%</span></div>`).join("")+
         `<button class="btn primary" type="button" style="width:100%" onclick="saveSettings()">保存设置</button>
          <p class="hint">保存后打开/一键清空按新默认值带出，存在本机浏览器。</p>`;
       c.classList.remove("hidden");
@@ -1655,10 +1777,15 @@
     function sameNum(a,b){const x=parseFloat(String(a).replace(/,/g,"")),y=parseFloat(String(b).replace(/,/g,""));return !isNaN(x)&&!isNaN(y)&&Math.abs(x-y)<1e-9;}
     function saveSettings(){
       const old={...SET};
-      ["platform1","platform2","tax1","tax2","refund","commission","paid","threshold"].forEach(k=>SET[k]=document.getElementById("set_"+k).value||"0");
+      let bad = false;
+      ["platform1","platform2","tax1","tax2","refund","commission","paid","threshold"].forEach(k=>{
+        const val = document.getElementById("set_"+k).value;
+        if (val.trim() !== "" && (isNaN(parseFloat(val)) || parseFloat(val) < 0)) { bad = true; return; }
+        SET[k] = val || "0";
+      });
+      if (bad) { alert("设置里有非法值，请先修正（标红的输入框）"); return; }
       lsSet("profitCalcSettings",SET);
       taxDefaultPct.p1=SET.tax1; taxDefaultPct.p2=SET.tax2;
-      // 立即刷新仍停留在旧默认、未手动改过的字段
       if(platformFromPct.p1&&sameNum(document.getElementById("p1_platform_pct").value,old.platform1))document.getElementById("p1_platform_pct").value=SET.platform1;
       if(platformFromPct.p2&&sameNum(document.getElementById("p2_platform_pct").value,old.platform2))document.getElementById("p2_platform_pct").value=SET.platform2;
       if(taxFromPct.p1&&sameNum(document.getElementById("p1_tax_pct").value,old.tax1))document.getElementById("p1_tax_pct").value=SET.tax1;
@@ -1694,35 +1821,114 @@
       return {rate:inc?after/inc*100:0,net:after,base:inc,
         parts:EXP.map(([k,l])=>[l,oldVal(k)]).filter(x=>x[1]>0)};
     }
-    function compareRecs(){
-      const idx=[...document.querySelectorAll(".hist-check:checked")].map(e=>+e.dataset.i);
-      if(idx.length<2||idx.length>3){alert("勾选2-3条记录再对比");return;}
-      const list=getList();
-      const recs=idx.map(i=>list[i]), ms=recs.map(recMetrics);
-      const labels=[...new Set(ms.flatMap(m=>m.parts.map(p=>p[0])))];
-      document.getElementById("compareBox").innerHTML=`<div class="compare-wrap"><table class="compare-table">
-        <tr><th>项目</th>${recs.map(r=>`<th>${escapeHtml(r.name)}</th>`).join("")}</tr>
-        <tr><td>净利率/利润率</td>${ms.map(m=>`<td><strong>${fmt(m.rate)}%</strong></td>`).join("")}</tr>
-        <tr><td>净利/利润额</td>${ms.map(m=>`<td>${signed(m.net)}</td>`).join("")}</tr>
-        ${labels.map(l=>`<tr><td>${l}</td>${ms.map(m=>{const p=m.parts.find(x=>x[0]===l);return `<td>${p&&m.base?fmt(p[1]/m.base*100)+"%":"—"}</td>`}).join("")}</tr>`).join("")}
-      </table></div>`;
+
+    // ===== 多 SKU 批量对比 + 排序 =====
+    let compareActive = false;
+    let compareSort = { key: "rate", dir: "desc" };
+    let compareCache = { recs: [], ms: [], labels: [] };
+    function compareRecs() {
+      const idx = [...selectedHist];
+      if (idx.length < 2) { alert("至少勾选 2 条记录再对比"); return; }
+      if (idx.length > 20) { alert("最多对比 20 条，当前勾选 " + idx.length + " 条"); return; }
+      const list = getList();
+      const recs = idx.map(i => list[i]).filter(Boolean);
+      const ms = recs.map(recMetrics);
+      const labels = [...new Set(ms.flatMap(m => m.parts.map(p => p[0])))];
+      compareCache = { recs, ms, labels };
+      compareActive = true;
+      renderCompare();
     }
+    function renderCompare() {
+      const { recs, ms, labels } = compareCache;
+      if (!recs.length) return;
+      const { key, dir } = compareSort;
+      const order = recs.map((_, i) => i);
+      order.sort((a, b) => {
+        let va, vb;
+        if (key === "rate") { va = ms[a].rate; vb = ms[b].rate; }
+        else if (key === "net") { va = ms[a].net; vb = ms[b].net; }
+        else { // 成本占比
+          const pa = ms[a].parts.find(x => x[0] === key);
+          const pb = ms[b].parts.find(x => x[0] === key);
+          va = pa && ms[a].base ? pa[1] / ms[a].base : 0;
+          vb = pb && ms[b].base ? pb[1] / ms[b].base : 0;
+        }
+        return dir === "desc" ? vb - va : va - vb;
+      });
+      const th = (label, k) => {
+        const cls = k === key ? (dir === "asc" ? "asc" : "desc") : "";
+        return `<th class="sortable ${cls}" onclick="sortCompare('${k}')">${label}</th>`;
+      };
+      const rows = [];
+      rows.push(`<tr><td>净利率/利润率</td>${order.map(i => `<td><strong>${fmt(ms[i].rate)}%</strong></td>`).join("")}</tr>`);
+      rows.push(`<tr><td>净利/利润额</td>${order.map(i => `<td>${signed(ms[i].net)}</td>`).join("")}</tr>`);
+      labels.forEach(l => {
+        rows.push(`<tr><td>${l}</td>${order.map(i => {
+          const p = ms[i].parts.find(x => x[0] === l);
+          return `<td>${p && ms[i].base ? fmt(p[1] / ms[i].base * 100) + "%" : "—"}</td>`;
+        }).join("")}</tr>`);
+      });
+      document.getElementById("compareBox").innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;flex-wrap:wrap">
+          <strong style="font-size:13px">对比 ${recs.length} 条 · 点表头排序</strong>
+          <div style="display:flex;gap:6px">
+            <button class="btn" type="button" style="min-height:34px;padding:6px 12px;font-size:12px" onclick="exportCompareCSV()">导出对比 CSV</button>
+            <button class="btn" type="button" style="min-height:34px;padding:6px 12px;font-size:12px" onclick="closeCompare()">关闭</button>
+          </div>
+        </div>
+        <div class="compare-wrap"><table class="compare-table">
+          <tr><th>项目</th>${order.map(i => th(escapeHtml(recs[i].name), key === "rate" ? "rate" : key === "net" ? "net" : key)).join("")}</tr>
+          ${rows.join("")}
+        </table></div>
+      `;
+    }
+    function sortCompare(k) {
+      if (compareSort.key === k) {
+        compareSort.dir = compareSort.dir === "desc" ? "asc" : "desc";
+      } else {
+        compareSort.key = k;
+        compareSort.dir = "desc";
+      }
+      renderCompare();
+    }
+    function closeCompare() {
+      compareActive = false;
+      document.getElementById("compareBox").innerHTML = "";
+    }
+    function exportCompareCSV() {
+      const { recs, ms, labels } = compareCache;
+      if (!recs.length) { alert("先点「对比所选」"); return; }
+      const rows = [["项目", ...recs.map(r => r.name)]];
+      rows.push(["净利率/利润率%", ...ms.map(m => fmt(m.rate))]);
+      rows.push(["净利/利润额", ...ms.map(m => fmt(m.net))]);
+      labels.forEach(l => {
+        rows.push([l + "占比%", ...ms.map(m => {
+          const p = m.parts.find(x => x[0] === l);
+          return p && m.base ? fmt(p[1] / m.base * 100) : "";
+        })]);
+      });
+      const csv = "\ufeff" + rows.map(r => r.map(x => `"${String(x).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "对比.csv"; a.click(); URL.revokeObjectURL(a.href);
+    }
+
     function exportCSV(){
       const list=getList();
       if(!list.length){alert("暂无记录");return;}
-      const rows=[["名称","类型","时间","备注","净利率/利润率%","净利/利润额","结果摘要"]];
-      list.forEach(r=>{const m=recMetrics(r);rows.push([r.name,r.page===1?"商品盈亏":r.page===3?"反推定价":"利润盈亏",r.time,r.note||"",fmt(m.rate),fmt(m.net),(r.result||"").replace(/\s+/g," ")])});
+      const rows=[["名称","类型","时间","备注","标签","净利率/利润率%","净利/利润额","结果摘要"]];
+      list.forEach(r=>{const m=recMetrics(r);rows.push([r.name,r.page===1?"商品盈亏":r.page===3?"反推定价":"利润盈亏",r.time,r.note||"",(Array.isArray(r.tags)?r.tags.join(";"):""),fmt(m.rate),fmt(m.net),(r.result||"").replace(/\s+/g," ")])});
       const csv="\ufeff"+rows.map(r=>r.map(x=>`"${String(x).replace(/"/g,'""')}"`).join(",")).join("\n");
       const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
       a.download="盈亏记录.csv";a.click();URL.revokeObjectURL(a.href);
     }
+
     function renderMonthly(){
       const list=getList().filter(r=>r.page===2);
       const groups={};
       list.forEach(r=>{const m=String(r.time).match(/(\d{4})[\/\-年](\d{1,2})/);const key=m?`${m[1]}-${String(m[2]).padStart(2,"0")}`:"未知月份";
         groups[key]=(groups[key]||0)+recMetrics(r).net;});
-      // 未知月份排最后，避免挤掉最近月份、也避免 slice(5) 截出「份」
-      const keys=Object.keys(groups).sort((a,b)=>a==="未知月份"?1:b==="未知月份"?-1:(a<b?-1:a>b?1:0));
+      const keys=Object.keys(groups).sort((a,b)=> a==="未知月份" ? 1 : b==="未知月份" ? -1 : a.localeCompare(b));
       if (!keys.length) {
         document.getElementById("monthlyBox").innerHTML = `<div class="history-empty">保存利润表记录后，这里按月汇总补后利润</div>`;
         return;
@@ -1789,7 +1995,6 @@
       x.fillText(d.name,375,115);
       x.fillStyle=d.rate<0?"#d92d20":"#4f46e5";x.font="bold 96px sans-serif";x.fillText(fmt(d.rate)+"%",375,240);
       x.fillStyle="#667085";x.font="28px sans-serif";x.fillText(d.rateLabel,375,290);
-      // donut from legend segments of current page
       const tot=segs.reduce((s,a)=>s+a.value,0);let ang=-Math.PI/2;
       if(!tot){x.strokeStyle="#e4e9f2";x.lineWidth=52;x.beginPath();x.arc(375,500,130,0,Math.PI*2);x.stroke();}
       segs.forEach(a=>{const sw=a.value/tot*Math.PI*2;
@@ -1808,9 +2013,8 @@
 
     // ===== 敏感性分析 =====
     let sensTouched = false;
-    // 胶囊轨道已填充段：按当前值占量程比例写 --fill，纯展示不参与计算
     function paintSens() {
-      ["sens_refund", "sens_comm", "sens_paid"].forEach(id => {
+      ["sens_refund", "sens_comm", "sens_paid", "target_netrate"].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const min = parseFloat(el.min) || 0, max = parseFloat(el.max) || 100;
@@ -1849,6 +2053,35 @@
       netEl.style.color = net < 0 ? "var(--bad)" : "var(--good)";
     }
 
+    // ===== 广告费上限反推 =====
+    function calcAdCap() {
+      const m = window._p1;
+      const capEl = document.getElementById("ad_cap");
+      const curEl = document.getElementById("ad_current");
+      const remEl = document.getElementById("ad_remain");
+      const rateEl = document.getElementById("target_netrate");
+      const rateValEl = document.getElementById("target_netrate_val");
+      if (!capEl || !curEl || !remEl || !rateEl) return;
+      const targetRate = parseFloat(rateEl.value) / 100;
+      if (rateValEl) rateValEl.textContent = fmt(targetRate * 100, 1) + "%";
+      paintSens();
+      if (!m || !m.price) { capEl.textContent = "--"; curEl.textContent = "--"; remEl.textContent = "--"; return; }
+      curEl.textContent = fmt(m.paid);
+      if (m.refund >= 100) {
+        capEl.textContent = "退货率 100%，无正利润";
+        remEl.textContent = "--";
+        return;
+      }
+      const refund = m.refund / 100;
+      // paid <= price - total - comm - targetRate*price/(1-refund)
+      const cap = m.price - m.total - m.comm - targetRate * m.price / (1 - refund);
+      const remain = cap - m.paid;
+      capEl.textContent = signed(cap);
+      remEl.textContent = signed(remain);
+      capEl.style.color = cap < 0 ? "var(--bad)" : "var(--good)";
+      remEl.style.color = remain < 0 ? "var(--bad)" : "var(--good)";
+    }
+
     // ===== 保本分析 =====
     function renderBreakeven() {
       const box = document.getElementById("p3_breakeven_result");
@@ -1868,6 +2101,53 @@
       } else {
         box.innerHTML = `<p class="hint">填固定成本，并填产品成本 + 目标毛利率（或活动价）后计算保本销量。</p>`;
       }
+    }
+
+    // ===== 配置模板 =====
+    function renderTemplates() {
+      const bar = document.getElementById("p1_tpl_bar");
+      if (!bar) return;
+      const tpls = getTemplates();
+      bar.innerHTML = `<label>配置模板：</label>`
+        + (tpls.length ? tpls.map((t, i) => `<button type="button" class="tpl-btn" onclick="applyTemplate(${i})" title="套用">${escapeHtml(t.name)}</button><button type="button" class="tpl-btn danger" onclick="delTemplate(${i})" title="删除">×</button>`).join("")
+          : `<span style="font-size:12px;color:var(--faint)">暂无模板</span>`)
+        + `<button type="button" class="tpl-btn" onclick="saveTemplate()">💾 保存当前为模板</button>`;
+    }
+    function saveTemplate() {
+      const name = prompt("模板名称（如：净水器标准配置）：");
+      if (!name || !name.trim()) return;
+      const data = {};
+      TPL_FIELDS.forEach(k => {
+        const el = document.getElementById("p1_" + k);
+        if (el) data[k] = el.value;
+      });
+      const tpls = getTemplates();
+      tpls.push({ name: name.trim(), data });
+      lsSet("profitCalcTemplates", tpls);
+      renderTemplates();
+      alert("模板已保存");
+    }
+    function applyTemplate(i) {
+      const tpls = getTemplates();
+      const t = tpls[i];
+      if (!t) return;
+      TPL_FIELDS.forEach(k => {
+        const el = document.getElementById("p1_" + k);
+        if (el && t.data[k] !== undefined) {
+          el.value = t.data[k];
+          const pctEl = document.getElementById("p1_" + k + "_pct");
+          if (pctEl && t.data[k + "_pct"] !== undefined) pctEl.value = t.data[k + "_pct"];
+        }
+      });
+      calc();
+      alert("已套用模板：" + t.name);
+    }
+    function delTemplate(i) {
+      const tpls = getTemplates();
+      if (!confirm("删除模板「" + tpls[i].name + "」？")) return;
+      tpls.splice(i, 1);
+      lsSet("profitCalcTemplates", tpls);
+      renderTemplates();
     }
 
     // ===== 草稿自动保存 =====
@@ -1945,6 +2225,10 @@
       try {
         const hash = btoa(encodeURIComponent(JSON.stringify(d))).replace(/=+$/, "");
         const url = location.origin + location.pathname + "#share=" + hash;
+        if (url.length > 2000) {
+          alert("数据较多，链接长度 " + url.length + " 字符，部分聊天工具可能截断。\n建议改用「备份」导出 JSON 发送。");
+          return;
+        }
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(url).then(() => alert("分享链接已复制到剪贴板\n\n" + url),
             () => prompt("复制以下链接分享：", url));
@@ -1963,7 +2247,7 @@
         while (b64.length % 4) b64 += "=";
         const data = JSON.parse(decodeURIComponent(atob(b64)));
         if (![1,2,3].includes(data._p)) return;
-        sensTouched = false; // 分享数据回填后，敏感性滑块重新与主表单同步
+        sensTouched = false;
         show(data._p);
         Object.entries(data).forEach(([id, val]) => {
           if (id.startsWith("_")) return;
@@ -1981,7 +2265,7 @@
 
     // ===== JSON 备份/恢复 =====
     function exportJSON() {
-      const data = { version: 1, exportTime: new Date().toISOString(), records: getList(), settings: SET };
+      const data = { version: 1, exportTime: new Date().toISOString(), records: getList(), settings: SET, templates: getTemplates() };
       const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -2017,6 +2301,10 @@
               lsSet("profitCalcSettings", SET);
               taxDefaultPct.p1 = SET.tax1; taxDefaultPct.p2 = SET.tax2;
             }
+            if (Array.isArray(data.templates)) {
+              lsSet("profitCalcTemplates", data.templates);
+              renderTemplates();
+            }
             renderHist(); renderMonthly(); calc();
             alert(`已导入 ${records.length} 条记录${merge ? "（合并）" : "（覆盖）"}`);
           } catch (err) {
@@ -2028,9 +2316,11 @@
       input.click();
     }
 
+    // ===== 初始化 =====
     calc();
     restoreDraft();
     loadShared();
+    renderTemplates();
     calc();
     draftReady = true;
     renderHist(); renderMonthly();
